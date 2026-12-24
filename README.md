@@ -1,0 +1,105 @@
+# CKA Simulator A (Kubernetes 1.37) – Practice Labs
+
+Bộ lab tự luyện dựng lại **17 câu + 3 Preview** của *Killer.sh CKA Simulator A – Kubernetes 1.37*,
+theo đúng cấu trúc của repo [CKA-PREP-2025-v2](https://github.com/markdjones82/CKA-PREP-2025-v2).
+Chạy trên **Killercoda CKA playground** (controlplane + node01) hoặc cluster kubeadm của bạn.
+
+Mỗi câu nằm trong một thư mục riêng:
+
+| File | Mục đích |
+|---|---|
+| `LabSetUp.bash` | Dựng môi trường cho câu hỏi |
+| `Questions.bash` | Đề bài (giữ nguyên nội dung Simulator, có ghi chú khi phải điều chỉnh cho Killercoda) |
+| `SolutionNotes.bash` | Lời giải từng bước |
+| `validate.bash` | Tự chấm, in `PASS`/`FAIL` cho từng tiêu chí |
+| `cleanup.bash` | Dọn tài nguyên, khôi phục cấu hình đã đổi |
+
+> Chạy tất cả script bằng **root trên controlplane** (Killercoda mặc định là root).
+
+---
+
+## Danh sách câu hỏi
+
+| # | Thư mục | Chủ đề | Ghi chú |
+|---|---|---|---|
+| 1 | Question-1-Contexts | kubeconfig contexts, decode cert | |
+| 2 | Question-2-CRD-Helm-Cert-Manager | Helm + cert-manager + ClusterIssuer | cần Internet (charts.jetstack.io) |
+| 3 | Question-3-Scale-Down-StatefulSet | Scale StatefulSet | |
+| 4 | Question-4-Pods-Terminated-First | QoS class / eviction | |
+| 5 | Question-5-Kustomize-HPA | Kustomize base/overlay + HPA | cài metrics-server |
+| 6 | Question-6-Storage-PV-PVC | PV / PVC / Deployment volume | tạm bỏ default StorageClass, cleanup sẽ trả lại |
+| 7 | Question-7-Node-Pod-Resource-Usage | `kubectl top` | cài metrics-server |
+| 8 | Question-8-Upgrade-Join-Node | Upgrade kubelet + `kubeadm join` | ⚠️ setup **gỡ node01 khỏi cluster** và hạ version |
+| 9 | Question-9-Contact-API-From-Pod | curl K8s API bằng SA token | |
+| 10 | Question-10-RBAC-SA-Role-RoleBinding | RBAC | |
+| 11 | Question-11-DaemonSet-All-Nodes | DaemonSet + toleration | |
+| 12 | Question-12-Deployment-All-Nodes | podAntiAffinity / topologySpread | Killercoda có 1 worker → kết quả 1/3 Ready |
+| 13 | Question-13-Gateway-API-HTTPRoute | Gateway API, HTTPRoute, header match | cài Gateway API CRDs + NGINX Gateway Fabric (NodePort 30080) |
+| 14 | Question-14-Certificate-Validity | openssl / kubeadm certs | |
+| 15 | Question-15-NetworkPolicy | NetworkPolicy egress | CNI phải hỗ trợ NetworkPolicy |
+| 16 | Question-16-CoreDNS-Config | CoreDNS custom-domain + backup | cleanup khôi phục Corefile gốc |
+| 17 | Question-17-Crictl-Container-Info | crictl inspect / logs | |
+| 18 | Question-18-Preview-ETCD-Information | etcd cert / key / client-cert-auth | Preview 1, file `/course/p1/...` |
+| 19 | Question-19-Preview-Kube-Proxy-Iptables | kube-proxy iptables | Preview 2, file `/course/p2/...` |
+| 20 | Question-20-Preview-Service-CIDR | Đổi Service CIDR, ServiceCIDR | ⚠️ sửa control plane, nên làm **cuối cùng** |
+
+Tên host trong Simulator (`cka9412`, `cka3962-node1`, …) được đổi thành `controlplane` / `node01` của Killercoda.
+Đường dẫn `/course/N/...` giữ nguyên như Simulator.
+
+---
+
+## Cách dùng
+
+### 1. Đưa repo lên Killercoda
+
+Cách khuyên dùng: push thư mục này lên GitHub của bạn, rồi trong terminal Killercoda chạy:
+
+```bash
+git clone https://github.com/<you>/CKA-SimA-PREP-1.37.git ~/CKA-SimA-PREP-1.37
+cd ~/CKA-SimA-PREP-1.37
+chmod +x scripts/*.sh */*.bash
+```
+
+Lệnh một dòng (sau khi đã push lên GitHub):
+
+```bash
+CKA_REPO_URL=https://github.com/<you>/CKA-SimA-PREP-1.37.git \
+  bash <(curl -fsSL https://raw.githubusercontent.com/<you>/CKA-SimA-PREP-1.37/main/scripts/setup_question.sh) 5
+```
+
+### 2. Làm bài
+
+```bash
+scripts/run-question.sh 5          # dựng lab + in đề
+cat Question-5-*/SolutionNotes.bash   # xem gợi ý khi cần
+scripts/validate-question.sh 5     # chấm điểm
+scripts/cleanup-question.sh 5      # dọn dẹp
+```
+
+Chấm hoặc dọn tất cả:
+
+```bash
+scripts/validate-question.sh all
+scripts/cleanup-question.sh all
+```
+
+`validate.bash` trả về exit code `0` khi mọi tiêu chí đều PASS.
+
+---
+
+## Lưu ý
+
+- **Q8** gỡ `node01` khỏi cluster (drain, delete, `kubeadm reset`) rồi hạ kubelet/kubectl xuống minor trước đó.
+  Các câu cần node01 (Q11, Q12, Q17) chỉ làm được sau khi bạn join lại node01 (chính là đáp án của Q8).
+- **Q20** đổi `--service-cluster-ip-range` của kube-apiserver và kube-controller-manager. `cleanup.bash` trả lại manifest gốc,
+  nhưng ServiceCIDR có thể vẫn ở trạng thái lạ. Nếu vậy, hãy restart môi trường Killercoda. Nên làm câu này cuối cùng.
+- **Q15**: nếu CNI không enforce NetworkPolicy (ví dụ chỉ có flannel), tiêu chí "vault bị chặn" sẽ FAIL dù policy đúng.
+  Các tiêu chí kiểm tra cấu trúc policy vẫn chấm được.
+- **Q13** tải manifest từ GitHub (Gateway API v1.2.1, NGINX Gateway Fabric v1.6.2) và image từ Docker Hub / ghcr.io.
+- **Q12** và **Q11** phụ thuộc số node. Validate so với số node thực tế, không cố định số 2 hay 3.
+- Trạng thái nội bộ (backup Corefile, manifest gốc, StorageClass mặc định, …) được lưu ở `/root/.cka-sima/`.
+- Đề bài, lời giải và tiêu chí chấm được dựng lại từ đề Simulator A. Đây là tài liệu luyện tập, không phải đề thi thật.
+
+## Thứ tự gợi ý
+
+1 → 7, 9 → 17, 18, 19, rồi **8**, cuối cùng **20**.
