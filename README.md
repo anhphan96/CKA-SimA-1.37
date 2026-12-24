@@ -40,7 +40,7 @@ Mỗi câu nằm trong một thư mục riêng:
 | 16 | Question-16-CoreDNS-Config | CoreDNS custom-domain + backup | cleanup khôi phục Corefile gốc |
 | 17 | Question-17-Crictl-Container-Info | crictl inspect / logs | |
 | 18 | Question-18-Preview-ETCD-Information | etcd cert / key / client-cert-auth | Preview 1, file `/course/p1/...` |
-| 19 | Question-19-Preview-Kube-Proxy-Iptables | kube-proxy iptables | Preview 2, file `/course/p2/...` |
+| 19 | Question-19-Preview-Kube-Proxy-Iptables | kube-proxy iptables | Preview 2. Killercoda không có kube-proxy (Cilium) → làm bằng `cilium-dbg service list` |
 | 20 | Question-20-Preview-Service-CIDR | Đổi Service CIDR, ServiceCIDR | ⚠️ sửa control plane, nên làm **cuối cùng** |
 
 Tên host trong Simulator (`cka9412`, `cka3962-node1`, …) được đổi thành `controlplane` / `node01` của Killercoda.
@@ -91,14 +91,27 @@ scripts/cleanup-question.sh all
 
 - **Q8** gỡ `node01` khỏi cluster (drain, delete, `kubeadm reset`) rồi hạ kubelet/kubectl xuống minor trước đó.
   Các câu cần node01 (Q11, Q12, Q17) chỉ làm được sau khi bạn join lại node01 (chính là đáp án của Q8).
-- **Q20** đổi `--service-cluster-ip-range` của kube-apiserver và kube-controller-manager. `cleanup.bash` trả lại manifest gốc,
-  nhưng ServiceCIDR có thể vẫn ở trạng thái lạ. Nếu vậy, hãy restart môi trường Killercoda. Nên làm câu này cuối cùng.
+- **Q20** đổi `--service-cluster-ip-range` của kube-apiserver và kube-controller-manager. `cleanup.bash` trả lại manifest gốc
+  và gỡ ServiceCIDR `kubernetes` đang kẹt Terminating (nếu không, mọi Service mới sẽ lỗi "range is full"). Nên làm câu này cuối cùng.
+- **Killercoda dùng Cilium với kube-proxy replacement** (không có kube-proxy, không có rule `KUBE-SVC`).
+  Q19 tự nhận biết: có kube-proxy thì chấm theo iptables, không có thì chấm theo bảng service của Cilium.
 - **Q15**: nếu CNI không enforce NetworkPolicy (ví dụ chỉ có flannel), tiêu chí "vault bị chặn" sẽ FAIL dù policy đúng.
   Các tiêu chí kiểm tra cấu trúc policy vẫn chấm được.
 - **Q13** tải manifest từ GitHub (Gateway API v1.2.1, NGINX Gateway Fabric v1.6.2) và image từ Docker Hub / ghcr.io.
 - **Q12** và **Q11** phụ thuộc số node. Validate so với số node thực tế, không cố định số 2 hay 3.
 - Trạng thái nội bộ (backup Corefile, manifest gốc, StorageClass mặc định, …) được lưu ở `/root/.cka-sima/`.
 - Đề bài, lời giải và tiêu chí chấm được dựng lại từ đề Simulator A. Đây là tài liệu luyện tập, không phải đề thi thật.
+
+## Self-test (kiểm tra cả bộ đề)
+
+`tests/run-selftest.sh` chạy cho từng câu: setup → lời giải mẫu (`tests/auto-solve.sh`) → validate, rồi ghi kết quả vào `/root/report.txt`.
+
+```bash
+tests/run-selftest.sh "1 2 3 4 5 6 7 9 10 11 12 13 14 15 16 17 18 19 8 20"
+cat /root/report.txt
+```
+
+Kết quả đã test trên Killercoda CKA playground (v1.37.1, Cilium, 24/12/2026): **20/20 câu PASS**.
 
 ## Thứ tự gợi ý
 

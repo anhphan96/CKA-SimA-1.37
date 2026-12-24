@@ -13,8 +13,22 @@ if [[ -f "$B/kube-apiserver.yaml" ]]; then
   sleep 20
   timeout 180 bash -c 'until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 5; done'
   kubectl delete servicecidr svc-cidr-new --ignore-not-found --wait=false
+  # The solution deleted the default ServiceCIDR 'kubernetes'; it stays Terminating
+  # (the kubernetes Service still holds 10.96.0.1) and blocks all new Service IPs
+  # ("range is full"). Drop the finalizers so the apiserver recreates it from its flags.
+  for C in kubernetes svc-cidr-new; do
+    if [[ -n "$(kubectl get servicecidr "$C" -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null)" ]]; then
+      kubectl patch servicecidr "$C" --type=json -p '[{"op":"remove","path":"/metadata/finalizers"}]' || true
+    fi
+  done
+  timeout 120 bash -c 'until [[ -n "$(kubectl get servicecidr kubernetes -o name 2>/dev/null)" && -z "$(kubectl get servicecidr kubernetes -o jsonpath="{.metadata.deletionTimestamp}")" ]]; do sleep 5; done'
+  if kubectl create svc clusterip q20-cleanup-test --tcp=80 >/dev/null 2>&1; then
+    kubectl delete svc q20-cleanup-test >/dev/null 2>&1
+    echo "Service IP allocation works again"
+  else
+    echo "WARNING: Services still cannot get an IP - restart the Killercoda environment."
+  fi
   rm -rf "$B"
-  echo "If 'kubectl get servicecidr' still looks odd, restart the Killercoda environment."
 fi
 
 echo "[OK] Question 20 cleanup complete"

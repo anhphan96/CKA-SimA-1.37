@@ -15,14 +15,23 @@ PREV=$((MINOR - 1))
 echo "Controlplane version: $CP_VER -> downgrading $WORKER kubelet/kubectl to v1.$PREV.x"
 echo "$WORKER" > "$STATE_DIR/q8-worker"
 
-echo "Removing $WORKER from the cluster..."
+echo "Draining $WORKER..."
 kubectl drain "$WORKER" --ignore-daemonsets --delete-emptydir-data --force --timeout=120s || true
-kubectl delete node "$WORKER"
+
+# reset BEFORE deleting the Node object: the CNI agent (Cilium) on the worker must
+# still be running, otherwise kubeadm reset hangs while tearing down pod sandboxes
+$SSH "$WORKER" bash -s <<'EOF'
+timeout 120 kubeadm reset -f >/dev/null 2>&1 || pkill -f "kubeadm reset" || true
+systemctl stop kubelet || true
+# make sure no old kubelet credentials survive (else the node re-registers by itself)
+rm -rf /etc/kubernetes/kubelet.conf /etc/kubernetes/bootstrap-kubelet.conf /etc/kubernetes/pki \
+       /var/lib/kubelet/config.yaml /var/lib/kubelet/pki /var/lib/kubelet/kubeadm-flags.env
+EOF
+kubectl delete node "$WORKER" --wait=false
 
 $SSH "$WORKER" PREV="$PREV" bash -s <<'EOF'
 set -e
 export DEBIAN_FRONTEND=noninteractive
-kubeadm reset -f >/dev/null 2>&1 || true
 mkdir -p /etc/apt/keyrings
 curl -fsSL "https://pkgs.k8s.io/core:/stable:/v1.${PREV}/deb/Release.key" \
   | gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-prev-apt-keyring.gpg
@@ -37,5 +46,9 @@ systemctl restart kubelet || true
 echo "Worker now: $(kubelet --version)  (not joined)"
 EOF
 
+sleep 5
+if kubectl get node "$WORKER" >/dev/null 2>&1; then
+  echo "WARNING: $WORKER re-registered unexpectedly" >&2
+fi
 echo "[OK] Question 8 lab setup complete."
 echo "   - $WORKER is NOT part of the cluster and runs an older kubelet/kubectl"
