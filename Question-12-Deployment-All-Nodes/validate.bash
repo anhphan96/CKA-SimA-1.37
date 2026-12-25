@@ -41,7 +41,7 @@ check "container2 uses registry.k8s.io/pause:3.10" \
 check "podAntiAffinity or topologySpreadConstraints uses topologyKey kubernetes.io/hostname" \
   bash -c 'dp "{.spec.template.spec.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[*].topologyKey} {.spec.template.spec.topologySpreadConstraints[*].topologyKey}" | grep -qw kubernetes.io/hostname'
 check "Running Pods == number of worker nodes" \
-  timeout 60 bash -c 'W=$(kubectl get nodes -l "!node-role.kubernetes.io/control-plane" --no-headers | wc -l); until [[ "$(kubectl -n project-tiger get pod -l id=very-important --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l)" == "$W" ]]; do sleep 3; done'
+  timeout --foreground $((FAIL ? 3 : 60)) bash -c 'W=$(kubectl get nodes -l "!node-role.kubernetes.io/control-plane" --no-headers | wc -l); until [[ "$(kubectl -n project-tiger get pod -l id=very-important --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l)" == "$W" ]]; do sleep 3; done'
 check "Never two Pods of the Deployment on the same node" \
   bash -c '[[ -z "$(kubectl -n project-tiger get pod -l id=very-important -o jsonpath="{range .items[*]}{.spec.nodeName}{\"\n\"}{end}" | sed "/^$/d" | sort | uniq -d)" ]]'
 

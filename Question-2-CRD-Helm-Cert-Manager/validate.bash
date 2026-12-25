@@ -40,7 +40,7 @@ check "CRD clusterissuers.cert-manager.io exists (crds.enabled=true)" \
   kubectl get crd clusterissuers.cert-manager.io
 
 check "cert-manager Deployments are Available" \
-  kubectl -n cert-manager wait deploy --all --for=condition=Available --timeout=10s
+  kubectl -n cert-manager wait deploy --all --for=condition=Available --timeout=$((FAIL ? 3 : 10))s
 
 check "/course/2/cluster-issuer.yaml contains crlDistributionPoints http://example.com/crl" \
   bash -c 'grep -q crlDistributionPoints /course/2/cluster-issuer.yaml && grep -q "http://example.com/crl" /course/2/cluster-issuer.yaml'

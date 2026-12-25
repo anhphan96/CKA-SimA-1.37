@@ -40,16 +40,16 @@ check "Backup is valid YAML for kubectl (dry-run)" \
 check "Live CoreDNS config serves custom-domain AND cluster.local in the kubernetes plugin" \
   bash -c 'kubectl -n kube-system get cm coredns -o jsonpath="{.data.Corefile}" | grep -E "^\s*kubernetes " | grep -w custom-domain | grep -qw cluster.local'
 check "CoreDNS Deployment is Available" \
-  kubectl -n kube-system rollout status deploy coredns --timeout=60s
+  kubectl -n kube-system rollout status deploy coredns --timeout=$((FAIL ? 3 : 60))s
 
 kubectl delete pod q16-dns-test --ignore-not-found --force --grace-period=0 >/dev/null 2>&1
 kubectl run q16-dns-test --image=busybox:1 --restart=Never -- sh -c 'sleep 300' >/dev/null 2>&1
-kubectl wait pod q16-dns-test --for=condition=Ready --timeout=90s >/dev/null 2>&1
+kubectl wait pod q16-dns-test --for=condition=Ready --timeout=$((FAIL ? 3 : 90))s >/dev/null 2>&1
 
 check "nslookup kubernetes.default.svc.cluster.local resolves" \
-  timeout 40 bash -c 'until kubectl exec q16-dns-test -- nslookup kubernetes.default.svc.cluster.local 2>/dev/null | grep -q "^Name:" ; do sleep 3; done'
+  timeout --foreground $((FAIL ? 3 : 40)) bash -c 'until kubectl exec q16-dns-test -- nslookup kubernetes.default.svc.cluster.local 2>/dev/null | grep -q "^Name:" ; do sleep 3; done'
 check "nslookup kubernetes.default.svc.custom-domain resolves" \
-  timeout 40 bash -c 'until kubectl exec q16-dns-test -- nslookup kubernetes.default.svc.custom-domain 2>/dev/null | grep -q "^Name:" ; do sleep 3; done'
+  timeout --foreground $((FAIL ? 3 : 40)) bash -c 'until kubectl exec q16-dns-test -- nslookup kubernetes.default.svc.custom-domain 2>/dev/null | grep -q "^Name:" ; do sleep 3; done'
 
 kubectl delete pod q16-dns-test --force --grace-period=0 >/dev/null 2>&1
 

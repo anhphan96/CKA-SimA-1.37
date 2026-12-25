@@ -35,7 +35,7 @@ check "Node $WORKER is part of the cluster" \
   kubectl get node "$WORKER"
 
 check "Node $WORKER is Ready" \
-  kubectl wait node "$WORKER" --for=condition=Ready --timeout=60s
+  kubectl wait node "$WORKER" --for=condition=Ready --timeout=$((FAIL ? 3 : 60))s
 
 check "$WORKER kubelet version equals controlplane version" \
   bash -c '[[ "$(kubectl get node "$WORKER" -o jsonpath="{.status.nodeInfo.kubeletVersion}")" == "$(kubectl get node "$CP" -o jsonpath="{.status.nodeInfo.kubeletVersion}")" ]]'

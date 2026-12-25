@@ -45,7 +45,7 @@ check "kube-controller-manager uses --service-cluster-ip-range=11.96.0.0/12" \
 check "A ServiceCIDR with 11.96.0.0/12 exists" \
   bash -c 'kubectl get servicecidr -o jsonpath="{.items[*].spec.cidrs[*]}" | grep -qw 11.96.0.0/12'
 check "Service 'check-ip-service2' exists and selects Pod check-ip" \
-  timeout 60 bash -c 'until [[ -n "$(kubectl get endpointslice -l kubernetes.io/service-name=check-ip-service2 -o jsonpath="{.items[*].endpoints[*].addresses[*]}")" ]]; do sleep 3; done'
+  timeout --foreground $((FAIL ? 3 : 60)) bash -c 'until [[ -n "$(kubectl get endpointslice -l kubernetes.io/service-name=check-ip-service2 -o jsonpath="{.items[*].endpoints[*].addresses[*]}")" ]]; do sleep 3; done'
 check "check-ip-service2 got an IP from 11.96.0.0/12" \
   bash -c 'in_new_range "$(kubectl get svc check-ip-service2 -o jsonpath="{.spec.clusterIP}")"'
 check "check-ip-service kept its old IP (outside the new range)" \

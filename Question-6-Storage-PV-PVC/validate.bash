@@ -51,7 +51,7 @@ check "Deployment uses PVC safari-pvc as volume" \
 check "Volume is mounted at /tmp/safari-data" \
   bash -c 'kubectl -n project-t230 get deploy safari -o jsonpath="{.spec.template.spec.containers[*].volumeMounts[*].mountPath}" | grep -qw /tmp/safari-data'
 check "Deployment 'safari' is Available" \
-  kubectl -n project-t230 wait deploy safari --for=condition=Available --timeout=30s
+  kubectl -n project-t230 wait deploy safari --for=condition=Available --timeout=$((FAIL ? 3 : 30))s
 
 echo ""
 echo "Results: $PASS/$TOTAL passed, $FAIL failed"

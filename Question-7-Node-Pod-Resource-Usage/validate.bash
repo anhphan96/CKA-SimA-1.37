@@ -36,9 +36,9 @@ check "pod.sh uses 'kubectl top pod' (no alias)" \
 check "pod.sh shows containers (--containers)" \
   bash -c 'grep -qE -- "--containers(=true)?(\s|$)" /course/7/pod.sh'
 check "node.sh runs successfully (waits up to 90s for metrics)" \
-  timeout 90 bash -c 'until bash /course/7/node.sh; do sleep 5; done'
+  timeout --foreground $((FAIL ? 3 : 90)) bash -c 'until bash /course/7/node.sh; do sleep 5; done'
 check "pod.sh runs successfully" \
-  timeout 60 bash -c 'until bash /course/7/pod.sh; do sleep 5; done'
+  timeout --foreground $((FAIL ? 3 : 60)) bash -c 'until bash /course/7/pod.sh; do sleep 5; done'
 
 echo ""
 echo "Results: $PASS/$TOTAL passed, $FAIL failed"

@@ -42,7 +42,7 @@ check "Requests cpu 10m and memory 10Mi" \
 check "Desired Pods == number of nodes (runs on controlplane too)" \
   bash -c '[[ "$(ds "{.status.desiredNumberScheduled}")" == "$(kubectl get nodes --no-headers | wc -l)" ]]'
 check "All DaemonSet Pods ready (waits up to 90s)" \
-  timeout 90 bash -c 'until [[ "$(ds "{.status.numberReady}")" == "$(kubectl get nodes --no-headers | wc -l)" ]]; do sleep 3; done'
+  timeout --foreground $((FAIL ? 3 : 90)) bash -c 'until [[ "$(ds "{.status.numberReady}")" == "$(kubectl get nodes --no-headers | wc -l)" ]]; do sleep 3; done'
 
 echo ""
 echo "Results: $PASS/$TOTAL passed, $FAIL failed"
