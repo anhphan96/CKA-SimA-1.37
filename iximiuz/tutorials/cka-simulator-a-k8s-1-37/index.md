@@ -56,7 +56,6 @@ playground:
     - machine: cplane-01
     - machine: node-01
     - machine: node-02
-    - kind: kexp
 
 tasks:
   init_cplane_sshkey:
@@ -676,11 +675,9 @@ tasks:
 Bộ đề luyện thi **CKA** gồm **17 câu chính + 3 câu Preview**, dựng lại theo *Killer.sh CKA Simulator A (Kubernetes 1.37)*.
 Bạn làm bài trên một cluster **kubeadm** thật. Nguồn: [github.com/anhphan96/CKA-SimA-1.37](https://github.com/anhphan96/CKA-SimA-1.37).
 
-| Máy | Vai trò |
-|---|---|
-| `cplane-01` | control plane, nơi làm bài (đăng nhập `root`) |
-| `node-01` | worker |
-| `node-02` | worker (Question 8 gỡ node này khỏi cluster) |
+- `cplane-01`: control plane, nơi làm bài (đăng nhập `root`)
+- `node-01`: worker
+- `node-02`: worker (Question 8 gỡ node này khỏi cluster)
 
 Các hostname trong đề gốc của Simulator được đổi thành tên máy ở bảng trên. Các đường dẫn `/course/...` giữ nguyên.
 
@@ -699,10 +696,10 @@ Mỗi lúc chỉ **một câu** được dựng trên cluster. Khi playground kh
 Lệnh hỗ trợ trên `cplane-01`:
 
 ```bash
-cka status         # câu đang được dựng + các câu đã PASS
-cka check 5        # chấm câu 5
-cka goto 5         # nhảy tới câu 5 (dọn câu hiện tại, dựng câu 5); dùng để quay lại câu cũ
-cka question 5     # in lại đề câu 5 trong terminal
+cka status      # câu đang dựng + các câu đã PASS
+cka check 5     # chấm câu 5
+cka goto 5      # dọn câu hiện tại, dựng câu 5
+cka question 5  # in lại đề câu 5
 ```
 
 ::remark-box
@@ -759,10 +756,12 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ```bash
 # 1. All context names
 kubectl --kubeconfig /course/1/kubeconfig config get-contexts
-kubectl --kubeconfig /course/1/kubeconfig config get-contexts -o name > /course/1/contexts
+kubectl --kubeconfig /course/1/kubeconfig config get-contexts \
+  -o name > /course/1/contexts
 
 # 2. Current context
-kubectl --kubeconfig /course/1/kubeconfig config current-context > /course/1/current-context
+kubectl --kubeconfig /course/1/kubeconfig config current-context \
+  > /course/1/current-context
 
 # 3. Client certificate of account-0027 (base64-decoded)
 kubectl --kubeconfig /course/1/kubeconfig config view --raw \
@@ -824,7 +823,8 @@ kubectl create ns cert-manager
 
 helm repo list
 helm search repo jetstack
-helm -n cert-manager install cert-manager jetstack/cert-manager --set crds.enabled=true
+helm -n cert-manager install cert-manager jetstack/cert-manager \
+  --set crds.enabled=true
 helm -n cert-manager ls
 kubectl -n cert-manager get pod
 kubectl get crd | grep cert-manager
@@ -844,7 +844,8 @@ spec:
 EOF
 
 # wait until the webhook is ready, otherwise apply may be rejected
-kubectl -n cert-manager wait deploy --all --for=condition=Available --timeout=180s
+kubectl -n cert-manager wait deploy --all \
+  --for=condition=Available --timeout=180s
 kubectl apply -f /course/2/cluster-issuer.yaml
 kubectl get clusterissuer
 ```
@@ -940,13 +941,17 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 kubectl -n project-c13 describe pod | grep -A 3 -E 'Requests|^Name:'
 
 # jsonpath: resources per Pod
-kubectl -n project-c13 get pod -o jsonpath="{range .items[*]} {.metadata.name}{.spec.containers[*].resources}{'\n'}"
+kubectl -n project-c13 get pod \
+  -o jsonpath="{range .items[*]} {.metadata.name}{.spec.containers[*].resources}{'\n'}"
 
 # or QoS class -> BestEffort Pods are evicted first
-kubectl -n project-c13 get pod -o jsonpath="{range .items[*]}{.metadata.name} {.status.qosClass}{'\n'}"
+kubectl -n project-c13 get pod \
+  -o jsonpath="{range .items[*]}{.metadata.name} {.status.qosClass}{'\n'}"
 
-kubectl -n project-c13 get pod -o jsonpath="{range .items[*]}{.metadata.name} {.status.qosClass}{'\n'}" \
-  | awk '$2=="BestEffort"{print $1}' > /course/4/pods-terminated-first.txt
+kubectl -n project-c13 get pod \
+  -o jsonpath="{range .items[*]}{.metadata.name} {.status.qosClass}{'\n'}" \
+  | awk '$2=="BestEffort"{print $1}' \
+    > /course/4/pods-terminated-first.txt
 cat /course/4/pods-terminated-first.txt
 ```
 ::
@@ -956,7 +961,8 @@ cat /course/4/pods-terminated-first.txt
 Previously the application api-gateway used some external autoscaler which should now be replaced with a HorizontalPodAutoscaler (HPA). The application has been deployed to Namespaces api-gateway-staging and api-gateway-prod like this:
 
 ```bash
-kubectl kustomize `/course/5/api-gateway/staging` | kubectl apply -f -
+kubectl kustomize `/course/5/api-gateway/staging` | kubectl apply \
+  -f -
 kubectl kustomize `/course/5/api-gateway/prod` | kubectl apply -f -
 ```
 
@@ -1003,12 +1009,15 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 
 ```bash
 cd /course/5/api-gateway || exit
-kubectl kustomize base       # namespace: NAMESPACE_REPLACE, debug only
+# namespace: NAMESPACE_REPLACE, debug only
+kubectl kustomize base
 kubectl kustomize staging
 kubectl kustomize prod
 
-# Step 1: remove the ConfigMap from base/api-gateway.yaml, staging/api-gateway.yaml
-#         AND prod/api-gateway.yaml (overlays patch it -> build error otherwise)
+# Step 1: remove the ConfigMap from base/api-gateway.yaml,
+# staging/api-gateway.yaml
+# AND prod/api-gateway.yaml (overlays patch it -> build error
+# otherwise)
 vim base/api-gateway.yaml staging/api-gateway.yaml prod/api-gateway.yaml
 
 # Step 2: add the HPA to base/api-gateway.yaml
@@ -1053,7 +1062,8 @@ kubectl kustomize staging | kubectl diff -f -
 kubectl kustomize staging | kubectl apply -f -
 kubectl kustomize prod | kubectl apply -f -
 
-# Kustomize keeps no state -> remote ConfigMaps must be deleted manually
+# Kustomize keeps no state -> remote ConfigMaps must be deleted
+# manually
 kubectl -n api-gateway-staging delete cm horizontal-scaling-config
 kubectl -n api-gateway-prod delete cm horizontal-scaling-config
 kubectl -n api-gateway-staging get hpa,cm
@@ -1133,7 +1143,8 @@ EOF
 kubectl create -f 6_pvc.yaml
 kubectl -n project-t230 get pv,pvc      # both Bound
 
-kubectl -n project-t230 create deploy safari --image=httpd:2-alpine --dry-run=client -o yaml > 6_dep.yaml
+kubectl -n project-t230 create deploy safari \
+  --image=httpd:2-alpine --dry-run=client -o yaml > 6_dep.yaml
 # add to the Pod spec:
 #   volumes:
 #   - name: data
@@ -1145,7 +1156,8 @@ kubectl -n project-t230 create deploy safari --image=httpd:2-alpine --dry-run=cl
 #     mountPath: /tmp/safari-data
 vim 6_dep.yaml
 kubectl create -f 6_dep.yaml
-kubectl -n project-t230 describe pod -l app=safari | grep -A2 Mounts:
+kubectl -n project-t230 describe pod -l app=safari | grep \
+  -A2 Mounts:
 ```
 ::
 
@@ -1248,24 +1260,32 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ---
 
 ```bash
-kubectl get node                       # controlplane version, e.g. v1.3x.y
+# controlplane version, e.g. v1.3x.y
+kubectl get node
 
 ssh node-02
 kubectl version --client; kubelet --version; kubeadm version
-kubeadm upgrade node                   # fails: node is not part of the cluster yet
+# fails: node is not part of the cluster yet
+kubeadm upgrade node
 
-# A) kubelet/kubectl installed from the pkgs.k8s.io apt repo (real exam):
+# A) kubelet/kubectl installed from the pkgs.k8s.io apt repo (real
+# exam):
 apt-get update
-apt-cache madison kubelet              # pick the exact controlplane version
+# pick the exact controlplane version
+apt-cache madison kubelet
 apt-mark unhold kubelet kubectl
 apt-get install -y kubelet=<VERSION> kubectl=<VERSION>
 apt-mark hold kubelet kubectl
 
-# B) if apt does not manage the binaries (kubelet not from a .deb), download them:
-V=$(kubectl version -o json 2>/dev/null | grep -m1 gitVersion)   # or simply: V=v1.3x.y (controlplane version)
+# B) if apt does not manage the binaries (kubelet not from a .deb),
+# download them:
+# or simply: V=v1.3x.y (controlplane version)
+V=$(kubectl version -o json 2>/dev/null | grep -m1 gitVersion)
 V=v1.3x.y
-curl -fsSLo /tmp/kubelet https://dl.k8s.io/release/$V/bin/linux/amd64/kubelet
-curl -fsSLo /tmp/kubectl https://dl.k8s.io/release/$V/bin/linux/amd64/kubectl
+curl \
+  -fsSLo /tmp/kubelet https://dl.k8s.io/release/$V/bin/linux/amd64/kubelet
+curl \
+  -fsSLo /tmp/kubectl https://dl.k8s.io/release/$V/bin/linux/amd64/kubectl
 install -m 0755 /tmp/kubelet "$(command -v kubelet)"
 install -m 0755 /tmp/kubectl "$(command -v kubectl)"
 
@@ -1329,23 +1349,30 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ---
 
 ```bash
-kubectl run api-contact --image=nginx:1-alpine --dry-run=client -o yaml > 9.yaml
+kubectl run api-contact --image=nginx:1-alpine --dry-run=client \
+  -o yaml > 9.yaml
 # add:  metadata.namespace: project-swan
 #       spec.serviceAccountName: secret-reader
 vim 9.yaml
 kubectl apply -f 9.yaml
 
 kubectl -n project-swan exec api-contact -it -- sh
-  curl -k https://kubernetes.default                 # 403 system:anonymous
+  # 403 system:anonymous
+  curl -k https://kubernetes.default
   TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
-  curl -k https://kubernetes.default/api/v1/secrets -H "Authorization: Bearer ${TOKEN}"
+  curl -k https://kubernetes.default/api/v1/secrets \
+    -H "Authorization: Bearer ${TOKEN}"
   # without -k:
   CACERT=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-  curl --cacert ${CACERT} https://kubernetes.default/api/v1/secrets -H "Authorization: Bearer ${TOKEN}" > result.json
+  curl \
+    --cacert ${CACERT} https://kubernetes.default/api/v1/secrets \
+    -H "Authorization: Bearer ${TOKEN}" > result.json
   exit
 
-kubectl -n project-swan exec api-contact -- cat result.json > /course/9/result.json
-kubectl auth can-i list secret --as system:serviceaccount:project-swan:secret-reader
+kubectl -n project-swan exec api-contact -- cat result.json \
+  > /course/9/result.json
+kubectl auth can-i list secret \
+  --as system:serviceaccount:project-swan:secret-reader
 ```
 ::
 
@@ -1389,15 +1416,22 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 
 ```bash
 kubectl -n project-hamster create sa processor
-kubectl -n project-hamster create role processor --verb=create --resource=secret --resource=configmap
-kubectl -n project-hamster create rolebinding processor --role processor --serviceaccount project-hamster:processor
+kubectl -n project-hamster create role processor --verb=create \
+  --resource=secret --resource=configmap
+kubectl -n project-hamster create rolebinding processor \
+  --role processor --serviceaccount project-hamster:processor
 
 SA=system:serviceaccount:project-hamster:processor
-kubectl -n project-hamster auth can-i create secret    --as $SA   # yes
-kubectl -n project-hamster auth can-i create configmap --as $SA   # yes
-kubectl -n project-hamster auth can-i create pod       --as $SA   # no
-kubectl -n project-hamster auth can-i delete secret    --as $SA   # no
-kubectl -n project-hamster auth can-i get configmap    --as $SA   # no
+# yes
+kubectl -n project-hamster auth can-i create secret    --as $SA
+# yes
+kubectl -n project-hamster auth can-i create configmap --as $SA
+# no
+kubectl -n project-hamster auth can-i create pod       --as $SA
+# no
+kubectl -n project-hamster auth can-i delete secret    --as $SA
+# no
+kubectl -n project-hamster auth can-i get configmap    --as $SA
 ```
 ::
 
@@ -1440,7 +1474,9 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ---
 
 ```bash
-kubectl -n project-tiger create deployment --image=httpd:2-alpine ds-important --dry-run=client -o yaml > 11.yaml
+kubectl -n project-tiger create deployment \
+  --image=httpd:2-alpine ds-important --dry-run=client -o yaml \
+  > 11.yaml
 cat > 11.yaml <<'EOF'
 apiVersion: apps/v1
 kind: DaemonSet
@@ -1525,7 +1561,9 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ---
 
 ```bash
-kubectl -n project-tiger create deployment --image=nginx:1-alpine deploy-important --dry-run=client -o yaml > 12.yaml
+kubectl -n project-tiger create deployment \
+  --image=nginx:1-alpine deploy-important --dry-run=client -o yaml \
+  > 12.yaml
 cat > 12.yaml <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
@@ -1571,7 +1609,8 @@ EOF
 kubectl create -f 12.yaml
 kubectl -n project-tiger get deploy -l id=very-important
 kubectl -n project-tiger get pod -o wide -l id=very-important
-kubectl -n project-tiger describe pod -l id=very-important | grep FailedScheduling
+kubectl -n project-tiger describe pod -l id=very-important \
+  | grep FailedScheduling
 ```
 ::
 
@@ -1686,7 +1725,8 @@ kubectl apply -f 13.yaml
 
 curl r500.gateway:30080/desktop                  # Web Desktop App
 curl r500.gateway:30080/mobile                   # Web Mobile App
-curl r500.gateway:30080/auto -H "User-Agent: mobile"   # Web Mobile App
+# Web Mobile App
+curl r500.gateway:30080/auto -H "User-Agent: mobile"
 curl r500.gateway:30080/auto                     # Web Desktop App
 ```
 ::
@@ -1734,14 +1774,17 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 
 ```bash
 find /etc/kubernetes/pki | grep apiserver
-openssl x509 -noout -text -in /etc/kubernetes/pki/apiserver.crt | grep Validity -A2
+openssl x509 -noout -text -in /etc/kubernetes/pki/apiserver.crt \
+  | grep Validity -A2
 #   Not After : Oct 29 14:19:27 2026 GMT
-openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.crt | cut -d= -f2 > /course/14/expiration
+openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.crt \
+  | cut -d= -f2 > /course/14/expiration
 cat /course/14/expiration
 
 kubeadm certs check-expiration | grep apiserver   # same date
 
-echo "kubeadm certs renew apiserver" > /course/14/kubeadm-renew-certs.sh
+echo "kubeadm certs renew apiserver" \
+  > /course/14/kubeadm-renew-certs.sh
 ```
 ::
 
@@ -1802,11 +1845,16 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 
 ```bash
 kubectl -n project-snake get pod -L app -o wide
-DB1=$(kubectl -n project-snake get pod db1-0 -o jsonpath='{.status.podIP}')
-DB2=$(kubectl -n project-snake get pod db2-0 -o jsonpath='{.status.podIP}')
-VAULT=$(kubectl -n project-snake get pod vault-0 -o jsonpath='{.status.podIP}')
-kubectl -n project-snake exec backend-0 -- curl -s "$DB1":1111     # database one
-kubectl -n project-snake exec backend-0 -- curl -s "$VAULT":3333   # vault secret storage
+DB1=$(kubectl -n project-snake get pod db1-0 \
+  -o jsonpath='{.status.podIP}')
+DB2=$(kubectl -n project-snake get pod db2-0 \
+  -o jsonpath='{.status.podIP}')
+VAULT=$(kubectl -n project-snake get pod vault-0 \
+  -o jsonpath='{.status.podIP}')
+# database one
+kubectl -n project-snake exec backend-0 -- curl -s "$DB1":1111
+# vault secret storage
+kubectl -n project-snake exec backend-0 -- curl -s "$VAULT":3333
 
 cat > 15_np.yaml <<'EOF'
 apiVersion: networking.k8s.io/v1
@@ -1836,13 +1884,18 @@ spec:
       - protocol: TCP
         port: 2222
 EOF
-# WRONG: one rule with both podSelectors and both ports -> (db1 OR db2) AND (1111 OR 2222)
+# WRONG: one rule with both podSelectors and both ports -> (db1 OR
+# db2) AND (1111 OR 2222)
 kubectl create -f 15_np.yaml
 kubectl -n project-snake describe networkpolicy np-backend
 
-kubectl -n project-snake exec backend-0 -- curl -s -m 3 "$DB1":1111    # works
-kubectl -n project-snake exec backend-0 -- curl -s -m 3 "$DB2":2222    # works
-kubectl -n project-snake exec backend-0 -- curl -s -m 3 "$VAULT":3333  # timeout
+# works
+kubectl -n project-snake exec backend-0 -- curl -s -m 3 "$DB1":1111
+# works
+kubectl -n project-snake exec backend-0 -- curl -s -m 3 "$DB2":2222
+# timeout
+kubectl -n project-snake exec backend-0 -- curl -s \
+  -m 3 "$VAULT":3333
 ```
 ::
 
@@ -1896,7 +1949,8 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 
 ```bash
 kubectl -n kube-system get deploy,pod | grep coredns
-kubectl -n kube-system get cm coredns -o yaml > /course/16/coredns_backup.yaml
+kubectl -n kube-system get cm coredns -o yaml \
+  > /course/16/coredns_backup.yaml
 
 kubectl -n kube-system edit cm coredns
 #   kubernetes cluster.local in-addr.arpa ip6.arpa {
@@ -1904,7 +1958,8 @@ kubectl -n kube-system edit cm coredns
 #   kubernetes custom-domain cluster.local in-addr.arpa ip6.arpa {
 
 kubectl -n kube-system rollout restart deploy coredns
-kubectl -n kube-system get pod | grep coredns     # Running, no errors
+# Running, no errors
+kubectl -n kube-system get pod | grep coredns
 
 kubectl run bb --image=busybox:1 -- sh -c 'sleep 1d'
 kubectl exec -it bb -- nslookup kubernetes.default.svc.custom-domain
@@ -1913,7 +1968,8 @@ kubectl delete pod bb --force --grace-period=0
 
 # Recover from backup if needed:
 #   kubectl diff -f /course/16/coredns_backup.yaml
-#   kubectl delete -f /course/16/coredns_backup.yaml && kubectl apply -f /course/16/coredns_backup.yaml
+# kubectl delete -f /course/16/coredns_backup.yaml && kubectl apply
+# -f /course/16/coredns_backup.yaml
 #   kubectl -n kube-system rollout restart deploy coredns
 ```
 ::
@@ -1964,18 +2020,24 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ---
 
 ```bash
-kubectl -n project-tiger run tigers-reunite --image=httpd:2-alpine --labels "pod=container,container=pod"
-kubectl -n project-tiger get pod tigers-reunite -o wide       # -> NODE, e.g. node-01
+kubectl -n project-tiger run tigers-reunite --image=httpd:2-alpine \
+  --labels "pod=container,container=pod"
+# -> NODE, e.g. node-01
+kubectl -n project-tiger get pod tigers-reunite -o wide
 
 ssh node-01
-crictl ps | grep tigers-reunite                                # container ID, e.g. ba62e5d465ff0
-crictl inspect ba62e5d465ff0 | grep runtimeType               # "io.containerd.runc.v2"
+# container ID, e.g. ba62e5d465ff0
+crictl ps | grep tigers-reunite
+# "io.containerd.runc.v2"
+crictl inspect ba62e5d465ff0 | grep runtimeType
 crictl logs ba62e5d465ff0
 exit
 
 # on the controlplane:
-echo "ba62e5d465ff0 io.containerd.runc.v2" > /course/17/pod-container.txt
-ssh node-01 'crictl logs ba62e5d465ff0' &> /course/17/pod-container.log
+echo "ba62e5d465ff0 io.containerd.runc.v2" \
+  > /course/17/pod-container.txt
+ssh node-01 'crictl logs ba62e5d465ff0' \
+  &> /course/17/pod-container.log
 cat /course/17/pod-container.txt /course/17/pod-container.log
 ```
 ::
@@ -2031,12 +2093,14 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 ```bash
 kubectl -n kube-system get pod | grep etcd           # static Pod
 ls /etc/kubernetes/manifests/
-grep -E -- '--(key-file|cert-file|client-cert-auth)=' /etc/kubernetes/manifests/etcd.yaml
+grep -E \
+  -- '--(key-file|cert-file|client-cert-auth)=' /etc/kubernetes/manifests/etcd.yaml
 #   --cert-file=/etc/kubernetes/pki/etcd/server.crt
 #   --client-cert-auth=true
 #   --key-file=/etc/kubernetes/pki/etcd/server.key
 
-openssl x509 -noout -text -in /etc/kubernetes/pki/etcd/server.crt | grep Validity -A2
+openssl x509 -noout -text -in /etc/kubernetes/pki/etcd/server.crt \
+  | grep Validity -A2
 
 cat > /course/p1/etcd-info.txt <<EOF
 Server private key location: /etc/kubernetes/pki/etcd/server.key
@@ -2092,11 +2156,13 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 
 ```bash
 kubectl -n project-hamster run p2-pod --image=nginx:1-alpine
-kubectl -n project-hamster expose pod p2-pod --name p2-service --port 3000 --target-port 80
+kubectl -n project-hamster expose pod p2-pod --name p2-service \
+  --port 3000 --target-port 80
 kubectl -n project-hamster get pod,svc,endpointslice -o wide
 
 crictl ps | grep kube-proxy
-crictl logs "$(crictl ps --name kube-proxy -q | head -1)" 2>&1 | grep -i proxier
+crictl logs "$(crictl ps --name kube-proxy -q | head -1)" 2>&1 \
+  | grep -i proxier
 iptables-save | grep p2-service
 iptables-save | grep p2-service > /course/p2/iptables.txt
 kubectl -n project-hamster delete svc p2-service
@@ -2154,7 +2220,8 @@ kubectl get svc check-ip-service           # e.g. 10.97.6.41
 
 vim /etc/kubernetes/manifests/kube-apiserver.yaml
 #   - --service-cluster-ip-range=11.96.0.0/12
-watch crictl ps                            # wait for kube-apiserver restart
+# wait for kube-apiserver restart
+watch crictl ps
 vim /etc/kubernetes/manifests/kube-controller-manager.yaml
 #   - --service-cluster-ip-range=11.96.0.0/12
 
@@ -2168,10 +2235,12 @@ spec:
   cidrs:
   - 11.96.0.0/12
 EOF
-kubectl delete servicecidr kubernetes --wait=false   # stays Terminating while old IPs exist
+# stays Terminating while old IPs exist
+kubectl delete servicecidr kubernetes --wait=false
 kubectl get servicecidr
 
 kubectl expose pod check-ip --name check-ip-service2 --port 80
-kubectl get svc                             # check-ip-service2 -> 11.x.x.x
+# check-ip-service2 -> 11.x.x.x
+kubectl get svc
 ```
 ::
