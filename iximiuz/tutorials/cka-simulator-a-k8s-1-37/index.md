@@ -824,7 +824,7 @@ kind: warning
 - Playground dùng **flannel**, vốn không thực thi NetworkPolicy. Ở Question 15, phần kiểm tra kết nối bị chặn sẽ được bỏ qua.
 ::
 
-## Question 1 | Contexts
+## Question 1: Contexts
 
 You're asked to extract the following information from kubeconfig file `/course/1/kubeconfig`:
 
@@ -832,7 +832,7 @@ You're asked to extract the following information from kubeconfig file `/course/
 
 1. Write all kubeconfig context names into `/course/1/contexts`, one per line
 2. Write the name of the current context into `/course/1/current-context`
-3. Write the client-certificate of user account-0027 base64-decoded into `/course/1/cert`
+3. Write the `client-certificate` of user `account-0027` base64-decoded into `/course/1/cert`
 
 Documentation: [configure-access-multiple-clusters](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/), [organize-cluster-access-kubeconfig](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
 
@@ -886,18 +886,22 @@ openssl x509 -in /course/1/cert -noout -subject
 ```
 ::
 
-## Question 2 | CRD, Helm, cert-manager
+## Question 2: CRD, Helm, cert-manager
 
-Install cert-manager using Helm in Namespace cert-manager. Then configure and create a ClusterIssuer resource:
+Install `cert-manager` using Helm in Namespace `cert-manager`.
+
+Then configure and create a ClusterIssuer resource:
 
 **Task**
 
-1. Create Namespace cert-manager
-2. Install Helm chart jetstack/cert-manager (with crds.enabled=true) into the new Namespace. The Helm Release should be called cert-manager
-3. Update the ClusterIssuer resource in `/course/2/cluster-issuer.yaml` to include crlDistributionPoints: ["http://example.com/crl"] under spec.selfSigned
+1. Create Namespace `cert-manager`
+2. Install Helm chart `jetstack/cert-manager` (with `crds.enabled=true`) into the new Namespace. The Helm Release should be called `cert-manager`
+3. Update the ClusterIssuer resource in `/course/2/cluster-issuer.yaml` to include `crlDistributionPoints: ["http://example.com/crl"]` under `spec.selfSigned`
 4. Create the ClusterIssuer resource from `/course/2/cluster-issuer.yaml`
 
-Note: It is not required for cert-manager to issue real certificates. Installing the Helm Chart and the ClusterIssuer resource as requested is enough
+Note: It is not required for `cert-manager` to issue real certificates.
+
+Installing the Helm Chart and the ClusterIssuer resource as requested is enough
 
 Documentation: [docs](https://helm.sh/docs/), [custom-resources](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)
 
@@ -964,9 +968,11 @@ kubectl get clusterissuer
 ```
 ::
 
-## Question 3 | Scale down StatefulSet
+## Question 3: Scale down StatefulSet
 
-There are two Pods named o3db-* in Namespace project-h800. The Project H800 management asked you to scale these down to one replica to save resources.
+There are two Pods named `o3db-*` in Namespace `project-h800`.
+
+The Project H800 management asked you to scale these down to one replica to save resources.
 
 Documentation: [statefulset](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/), [scale-stateful-set](https://kubernetes.io/docs/tasks/run-application/scale-stateful-set/)
 
@@ -1011,9 +1017,9 @@ kubectl -n project-h800 get sts o3db
 ```
 ::
 
-## Question 4 | Find Pods first to be terminated
+## Question 4: Find Pods first to be terminated
 
-Check all available Pods in the Namespace project-c13 and find the names of those that would probably be terminated first if the nodes run out of resources (cpu or memory).
+Check all available Pods in the Namespace `project-c13` and find the names of those that would probably be terminated first if the nodes run out of resources (cpu or memory).
 
 Write the Pod names into `/course/4/pods-terminated-first.txt` (one per line).
 
@@ -1069,23 +1075,24 @@ cat /course/4/pods-terminated-first.txt
 ```
 ::
 
-## Question 5 | Kustomize configure HPA Autoscaler
+## Question 5: Kustomize configure HPA Autoscaler
 
-Previously the application api-gateway used some external autoscaler which should now be replaced with a HorizontalPodAutoscaler (HPA). The application has been deployed to Namespaces api-gateway-staging and api-gateway-prod like this:
+Previously the application `api-gateway` used some external autoscaler which should now be replaced with a HorizontalPodAutoscaler (HPA).
+
+The application has been deployed to Namespaces `api-gateway-staging` and `api-gateway-prod` like this:
 
 ```bash
-kubectl kustomize `/course/5/api-gateway/staging` | kubectl apply \
-  -f -
-kubectl kustomize `/course/5/api-gateway/prod` | kubectl apply -f -
+kubectl kustomize /course/5/api-gateway/staging | kubectl apply -f -
+kubectl kustomize /course/5/api-gateway/prod | kubectl apply -f -
 ```
 
 Using the Kustomize config at `/course/5/api-gateway` do the following:
 
 **Task**
 
-1. Remove the ConfigMap horizontal-scaling-config completely
-2. Add HPA named api-gateway for the Deployment api-gateway with min 2 and max 4 replicas. It should scale at 50% average CPU utilisation
-3. In prod the HPA should have max 6 replicas
+1. Remove the ConfigMap `horizontal-scaling-config` completely
+2. Add HPA named `api-gateway` for the Deployment `api-gateway` with min **2** and max **4 replicas**. It should scale at **50%** average CPU utilisation
+3. In prod the HPA should have max **6 replicas**
 4. Apply your changes for staging and prod so they're reflected in the cluster
 
 Documentation: [horizontal-pod-autoscale](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/), [kustomization](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
@@ -1184,13 +1191,13 @@ kubectl -n api-gateway-prod get hpa,cm
 ```
 ::
 
-## Question 6 | Storage, PV, PVC, Pod volume
+## Question 6: Storage, PV, PVC, Pod volume
 
 **Task**
 
-1. Create a new PersistentVolume named safari-pv. It should have a capacity of 2Gi, accessMode ReadWriteOnce, hostPath `/Volumes/Data` and no storageClassName defined.
-2. Next create a new PersistentVolumeClaim in Namespace project-t230 named safari-pvc. It should request 2Gi storage, accessMode ReadWriteOnce and should not define a storageClassName. The PVC should be bound to the PV correctly.
-3. Finally create a new Deployment safari in Namespace project-t230 which mounts that volume at `/tmp/safari-data`. The Pods of that Deployment should be of image httpd:2-alpine.
+1. Create a new PersistentVolume named `safari-pv`. It should have a capacity of **2Gi**, accessMode `ReadWriteOnce`, hostPath `/Volumes/Data` and no storageClassName defined.
+2. Next create a new PersistentVolumeClaim in Namespace `project-t230` named `safari-pvc`. It should request **2Gi** storage, accessMode `ReadWriteOnce` and should not define a storageClassName. The PVC should be bound to the PV correctly.
+3. Finally create a new Deployment `safari` in Namespace `project-t230` which mounts that volume at `/tmp/safari-data`. The Pods of that Deployment should be of image `httpd:2-alpine`.
 
 Documentation: [persistent-volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/), [configure-persistent-volume-storage](https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/)
 
@@ -1274,9 +1281,11 @@ kubectl -n project-t230 describe pod -l app=safari | grep \
 ```
 ::
 
-## Question 7 | Node and Pod Resource Usage
+## Question 7: Node and Pod Resource Usage
 
-The metrics-server has been installed in the cluster. Write two bash scripts which use kubectl:
+The `metrics-server` has been installed in the cluster.
+
+Write two bash scripts which use kubectl:
 
 **Task**
 
@@ -1329,16 +1338,16 @@ bash /course/7/pod.sh
 ```
 ::
 
-## Question 8 | Update Kubernetes Version and join cluster
+## Question 8: Update Kubernetes Version and join cluster
 
-Your coworker notified you that node node-02 is running an older Kubernetes version and is not even part of the cluster yet.
+Your coworker notified you that node `node-02` is running an older Kubernetes version and is not even part of the cluster yet.
 
 **Task**
 
 1. Update the node's Kubernetes to the exact version of the controlplane
 2. Add the node to the cluster using kubeadm
 
-Note: You can connect to the worker node using: ssh node-02
+Note: You can connect to the worker node using: `ssh node-02`
 
 Documentation: [kubeadm-upgrade](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/), [kubeadm-join](https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-join/)
 
@@ -1419,13 +1428,13 @@ kubectl get node                       # node-02 Ready, same version
 ```
 ::
 
-## Question 9 | Contact K8s API from inside Pod
+## Question 9: Contact K8s API from inside Pod
 
-There is ServiceAccount secret-reader in Namespace project-swan.
+There is ServiceAccount `secret-reader` in Namespace `project-swan`.
 
 **Task**
 
-1. Create a Pod of image nginx:1-alpine named api-contact which uses this ServiceAccount.
+1. Create a Pod of image `nginx:1-alpine` named `api-contact` which uses this ServiceAccount.
 2. Exec into the Pod and use curl to manually query all Secrets from the Kubernetes API.
 3. Write the result into file `/course/9/result.json`.
 
@@ -1489,11 +1498,15 @@ kubectl auth can-i list secret \
 ```
 ::
 
-## Question 10 | RBAC ServiceAccount Role RoleBinding
+## Question 10: RBAC ServiceAccount Role RoleBinding
 
 **Task**
 
-Create a new ServiceAccount processor in Namespace project-hamster. Create a Role and RoleBinding, both named processor as well. These should allow the new SA to only create Secrets and ConfigMaps in that Namespace.
+Create a new ServiceAccount `processor` in Namespace `project-hamster`.
+
+Create a Role and RoleBinding, both named `processor` as well.
+
+These should allow the new SA to only create Secrets and ConfigMaps in that Namespace.
 
 Documentation: [rbac](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), [configure-service-account](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
 
@@ -1548,11 +1561,17 @@ kubectl -n project-hamster auth can-i get configmap    --as $SA
 ```
 ::
 
-## Question 11 | DaemonSet on all Nodes
+## Question 11: DaemonSet on all Nodes
 
 **Task**
 
-Use Namespace project-tiger for the following. Create a DaemonSet named ds-important with image httpd:2-alpine and labels id=ds-important and uuid=18426a0b-5f59-4e10-923f-c0e078e82462. The Pods it creates should request 10 millicore cpu and 10 mebibyte memory. The Pods of that DaemonSet should run on all nodes, also controlplanes.
+Use Namespace `project-tiger` for the following.
+
+Create a DaemonSet named `ds-important` with image `httpd:2-alpine` and labels `id=ds-important` and `uuid=18426a0b-5f59-4e10-923f-c0e078e82462`.
+
+The Pods it creates should request **10 millicore** cpu and **10 mebibyte** memory.
+
+The Pods of that DaemonSet should run on all nodes, also controlplanes.
 
 Documentation: [daemonset](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/), [taint-and-toleration](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
 
@@ -1627,19 +1646,19 @@ kubectl -n project-tiger get pod -l id=ds-important -o wide
 ```
 ::
 
-## Question 12 | Deployment on all Nodes
+## Question 12: Deployment on all Nodes
 
-Implement the following in Namespace project-tiger:
+Implement the following in Namespace `project-tiger`:
 
 **Task**
 
-1. Create a Deployment named deploy-important with 3 replicas
-2. The Deployment and its Pods should have label id=very-important
-3. First container named container1 with image nginx:1-alpine
-4. Second container named container2 with image registry.k8s.io/pause:3.10
-5. There should only ever be one Pod of that Deployment running on one worker node, use topologyKey: kubernetes.io/hostname for this
+1. Create a Deployment named `deploy-important` with **3 replicas**
+2. The Deployment and its Pods should have label `id=very-important`
+3. First container named `container1` with image `nginx:1-alpine`
+4. Second container named `container2` with image `registry.k8s.io/pause:3.10`
+5. There should only ever be one Pod of that Deployment running on one worker node, use `topologyKey: kubernetes.io/hostname` for this
 
-Note: this cluster has two worker nodes (node-01, node-02), so the expected result is 2/3 Ready and one Pod Pending.
+Note: this cluster has two worker nodes (`node-01`, `node-02`), so the expected result is 2/3 Ready and one Pod Pending.
 
 Documentation: [inter-pod-affinity-and-anti-affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity), [topology-spread-constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
 
@@ -1727,16 +1746,18 @@ kubectl -n project-tiger describe pod -l id=very-important \
 ```
 ::
 
-## Question 13 | Gateway API Ingress
+## Question 13: Gateway API Ingress
 
-The team from Project r500 wants to replace their Ingress (networking.k8s.io) with a Gateway API (gateway.networking.k8s.io) solution. The old Ingress is available at `/course/13/ingress.yaml`.
+The team from Project r500 wants to replace their Ingress (`networking.k8s.io`) with a Gateway API (`gateway.networking.k8s.io`) solution.
 
-Perform the following in Namespace project-r500 and for the already existing Gateway:
+The old Ingress is available at `/course/13/ingress.yaml`.
+
+Perform the following in Namespace `project-r500` and for the already existing Gateway:
 
 **Task**
 
-1. Create a new HTTPRoute named traffic-director which replicates the routes from the old Ingress
-2. Extend the new HTTPRoute with path /auto which forwards to mobile backend if the User-Agent is exactly mobile and to desktop backend otherwise
+1. Create a new HTTPRoute named `traffic-director` which replicates the routes from the old Ingress
+2. Extend the new HTTPRoute with path `/auto` which forwards to mobile backend if the User-Agent is exactly mobile and to desktop backend otherwise
 
 The existing Gateway is reachable at http://r500.gateway:30080 which means your implementation should work for these commands:
 
@@ -1844,14 +1865,14 @@ curl r500.gateway:30080/auto                     # Web Desktop App
 ```
 ::
 
-## Question 14 | Check how long certificates are valid
+## Question 14: Check how long certificates are valid
 
 Perform some tasks on cluster certificates:
 
 **Task**
 
-1. Check how long the kube-apiserver server certificate is valid using openssl or cfssl. Write the expiration date into `/course/14/expiration`. Run the kubeadm command to list the expiration dates and confirm both methods show the same one
-2. Write the kubeadm command that would renew the kube-apiserver certificate into `/course/14/kubeadm-renew-certs.sh`
+1. Check how long the `kube-apiserver` server certificate is valid using openssl or cfssl. Write the expiration date into `/course/14/expiration`. Run the kubeadm command to list the expiration dates and confirm both methods show the same one
+2. Write the kubeadm command that would renew the `kube-apiserver` certificate into `/course/14/kubeadm-renew-certs.sh`
 
 Documentation: [kubeadm-certs](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/)
 
@@ -1901,28 +1922,34 @@ echo "kubeadm certs renew apiserver" \
 ```
 ::
 
-## Question 15 | NetworkPolicy
+## Question 15: NetworkPolicy
 
 There was a security incident where an intruder was able to access the whole cluster from a single hacked backend Pod.
 
 **Task**
 
-To prevent this create a NetworkPolicy called np-backend in Namespace project-snake. It should allow the backend-* Pods only to:
+To prevent this create a NetworkPolicy called `np-backend` in Namespace `project-snake`.
 
-1. Connect to db1-* Pods on port 1111
-2. Connect to db2-* Pods on port 2222
+It should allow the `backend-*` Pods only to:
+
+1. Connect to `db1-*` Pods on port **1111**
+2. Connect to `db2-*` Pods on port **2222**
 
 Use the app Pod labels in your policy.
 
-Note: All Pods in the Namespace run plain Nginx images. This allows simple connectivity tests like:
+Note: All Pods in the Namespace run plain Nginx images.
+
+This allows simple connectivity tests like:
 
 ```bash
 kubectl -n project-snake exec POD_NAME -- curl POD_IP:PORT
 ```
 
-Note: For example, connections from backend-* Pods to vault-* Pods on port 3333 should no longer work
+Note: For example, connections from `backend-*` Pods to `vault-*` Pods on port **3333** should no longer work
 
-Note: this playground uses flannel, which does not enforce NetworkPolicies. The checker verifies the policy itself; the "vault is blocked" connectivity test is skipped.
+Note: this playground uses flannel, which does not enforce NetworkPolicies.
+
+The checker verifies the policy itself; the "vault is blocked" connectivity test is skipped.
 
 Documentation: [network-policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 
@@ -2012,16 +2039,18 @@ kubectl -n project-snake exec backend-0 -- curl -s \
 ```
 ::
 
-## Question 16 | Update CoreDNS Configuration
+## Question 16: Update CoreDNS Configuration
 
 The CoreDNS configuration in the cluster needs to be updated:
 
 **Task**
 
 1. Make a backup of the existing configuration YAML and store it at `/course/16/coredns_backup.yaml`. You should be able to fast recover from the backup
-2. Update the CoreDNS configuration in the cluster so that SERVICE.NAMESPACE.custom-domain resolves the same as SERVICE.NAMESPACE.cluster.local (in addition to it)
+2. Update the CoreDNS configuration in the cluster so that `SERVICE.NAMESPACE.custom-domain` resolves the same as `SERVICE.NAMESPACE.cluster.local` (in addition to it)
 
-Test your configuration for example from a Pod with busybox:1 image. These commands should result in an IP address:
+Test your configuration for example from a Pod with `busybox:1` image.
+
+These commands should result in an IP address:
 
 ```bash
 nslookup kubernetes.default.svc.cluster.local
@@ -2087,18 +2116,22 @@ kubectl delete pod bb --force --grace-period=0
 ```
 ::
 
-## Question 17 | Find Container of Pod and check info
+## Question 17: Find Container of Pod and check info
 
 **Task**
 
-In Namespace project-tiger create a Pod named tigers-reunite of image httpd:2-alpine with labels pod=container and container=pod. Find out on which node the Pod is scheduled. Ssh into that node and find the containerd container belonging to that Pod.
+In Namespace `project-tiger` create a Pod named `tigers-reunite` of image `httpd:2-alpine` with labels `pod=container` and `container=pod`.
+
+Find out on which node the Pod is scheduled.
+
+Ssh into that node and find the containerd container belonging to that Pod.
 
 Using command crictl:
 
-1. Write the ID of the container and the info.runtimeType into `/course/17/pod-container.txt` (on the controlplane)
+1. Write the ID of the container and the `info.runtimeType` into `/course/17/pod-container.txt` (on the controlplane)
 2. Write the logs of the container into `/course/17/pod-container.log` (on the controlplane)
 
-Note: You can connect to the worker node using: ssh node-01 / ssh node-02
+Note: You can connect to the worker node using: `ssh node-01` / `ssh node-02`
 
 Documentation: [crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/)
 
@@ -2159,7 +2192,7 @@ cat /course/17/pod-container.txt /course/17/pod-container.log
 
 Ba câu dưới đây là phần Preview của Simulator, không thuộc 17 câu chính.
 
-## Question 18 | Preview Question 1 | ETCD Information
+## Question 18: ETCD Information (Preview 1)
 
 The cluster admin asked you to find out the following information about etcd running on the controlplane:
 
@@ -2224,15 +2257,17 @@ cat /course/p1/etcd-info.txt
 ```
 ::
 
-## Question 19 | Preview Question 2 | Kube-Proxy iptables
+## Question 19: Kube-Proxy iptables (Preview 2)
 
-You're asked to confirm that kube-proxy is running correctly. For this perform the following in Namespace project-hamster:
+You're asked to confirm that `kube-proxy` is running correctly.
+
+For this perform the following in Namespace `project-hamster`:
 
 **Task**
 
-1. Create Pod p2-pod with image nginx:1-alpine
-2. Create Service p2-service which exposes the Pod internally in the cluster on port 3000->80
-3. Write the iptables rules of the controlplane node belonging to the created Service p2-service into file `/course/p2/iptables.txt`
+1. Create Pod `p2-pod` with image `nginx:1-alpine`
+2. Create Service `p2-service` which exposes the Pod internally in the cluster on port **3000->80**
+3. Write the iptables rules of the controlplane node belonging to the created Service `p2-service` into file `/course/p2/iptables.txt`
 4. Delete the Service and confirm that the iptables rules are gone again
 
 Documentation: [service](https://kubernetes.io/docs/concepts/services-networking/service/), [kube-proxy](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-proxy/)
@@ -2283,14 +2318,14 @@ iptables-save | grep p2-service          # nothing anymore
 ```
 ::
 
-## Question 20 | Preview Question 3 | Change Service CIDR
+## Question 20: Change Service CIDR (Preview 3)
 
 **Task**
 
-1. Create a Pod named check-ip in Namespace default using image httpd:2-alpine
-2. Expose it on port 80 as a ClusterIP Service named check-ip-service. Remember/output the IP of that Service
-3. Change the Service CIDR to 11.96.0.0/12 for the cluster
-4. Create a second Service named check-ip-service2 pointing to the same Pod
+1. Create a Pod named `check-ip` in Namespace `default` using image `httpd:2-alpine`
+2. Expose it on port **80** as a ClusterIP Service named `check-ip-service`. Remember/output the IP of that Service
+3. Change the Service CIDR to `11.96.0.0/12` for the cluster
+4. Create a second Service named `check-ip-service2` pointing to the same Pod
 
 Note: The second Service should get an IP address from the new CIDR range
 
