@@ -123,11 +123,24 @@ tasks:
       ln -sf /root/CKA-SimA-1.37/scripts/cka /usr/local/bin/cka
       cka help >/dev/null
 
+  init_helm:
+    init: true
+    machine: cplane-01
+    timeout_seconds: 180
+    run: |
+      if ! command -v helm >/dev/null; then
+        case "$(uname -m)" in aarch64|arm64) A=arm64;; *) A=amd64;; esac
+        curl -fsSL --retry 3 "https://get.helm.sh/helm-v3.17.3-linux-$A.tar.gz" | tar xz -C /tmp
+        install -m 0755 "/tmp/linux-$A/helm" /usr/local/bin/helm
+      fi
+      helm version --short
+
   init_q01:
     init: true
     machine: cplane-01
     needs:
       - init_cka_repo
+      - init_helm
     timeout_seconds: 900
     run: |
       HOME=/root KUBECONFIG=/root/.kube/config cka goto 1
@@ -148,7 +161,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "1" ]; then
         echo "The environment is not on Question 1 (current: ${CUR:-none}) - nothing to do."
@@ -175,7 +193,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "2" ]; then
         echo "The environment is not on Question 2 (current: ${CUR:-none}) - nothing to do."
@@ -202,7 +225,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "3" ]; then
         echo "The environment is not on Question 3 (current: ${CUR:-none}) - nothing to do."
@@ -229,7 +257,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "4" ]; then
         echo "The environment is not on Question 4 (current: ${CUR:-none}) - nothing to do."
@@ -256,7 +289,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "5" ]; then
         echo "The environment is not on Question 5 (current: ${CUR:-none}) - nothing to do."
@@ -283,7 +321,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "6" ]; then
         echo "The environment is not on Question 6 (current: ${CUR:-none}) - nothing to do."
@@ -310,7 +353,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "7" ]; then
         echo "The environment is not on Question 7 (current: ${CUR:-none}) - nothing to do."
@@ -337,7 +385,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "8" ]; then
         echo "The environment is not on Question 8 (current: ${CUR:-none}) - nothing to do."
@@ -364,7 +417,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "9" ]; then
         echo "The environment is not on Question 9 (current: ${CUR:-none}) - nothing to do."
@@ -391,7 +449,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "10" ]; then
         echo "The environment is not on Question 10 (current: ${CUR:-none}) - nothing to do."
@@ -418,7 +481,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "11" ]; then
         echo "The environment is not on Question 11 (current: ${CUR:-none}) - nothing to do."
@@ -445,7 +513,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "12" ]; then
         echo "The environment is not on Question 12 (current: ${CUR:-none}) - nothing to do."
@@ -472,7 +545,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "13" ]; then
         echo "The environment is not on Question 13 (current: ${CUR:-none}) - nothing to do."
@@ -499,7 +577,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "14" ]; then
         echo "The environment is not on Question 14 (current: ${CUR:-none}) - nothing to do."
@@ -526,7 +609,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "15" ]; then
         echo "The environment is not on Question 15 (current: ${CUR:-none}) - nothing to do."
@@ -553,7 +641,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "16" ]; then
         echo "The environment is not on Question 16 (current: ${CUR:-none}) - nothing to do."
@@ -580,7 +673,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "17" ]; then
         echo "The environment is not on Question 17 (current: ${CUR:-none}) - nothing to do."
@@ -607,7 +705,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "18" ]; then
         echo "The environment is not on Question 18 (current: ${CUR:-none}) - nothing to do."
@@ -634,7 +737,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "19" ]; then
         echo "The environment is not on Question 19 (current: ${CUR:-none}) - nothing to do."
@@ -661,7 +769,12 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      IN=$(echo "x(.input)" | tr a-z A-Z)
+      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
+      case "$IN" in
+        NEXT|SKIP) ;;
+        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+      esac
       CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
       if [ "$CUR" != "20" ]; then
         echo "The environment is not on Question 20 (current: ${CUR:-none}) - nothing to do."
