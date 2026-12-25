@@ -106,19 +106,22 @@ scripts/cleanup-question.sh all
 
 ## Làm như một bài thi (lệnh `cka`)
 
-`scripts/cka` dựng cả 20 câu một lượt rồi chấm từng câu, giống một buổi thi thật (tutorial trên iximiuz Labs dùng lệnh này):
+`scripts/cka` cho phép làm lần lượt từng câu: mỗi lần chuyển câu, câu cũ được dọn sạch rồi câu mới mới được dựng
+(tutorial trên iximiuz Labs dùng lệnh này).
 
 ```bash
 ln -sf "$PWD/scripts/cka" /usr/local/bin/cka
-cka setup-all      # dựng cả 20 câu (1-7, 9-20, rồi 8), log ở /root/.cka-sima/setup-all.log
-cka status         # tiến độ + các câu đã PASS
-cka check 5        # chấm câu 5
-cka setup 5        # làm lại câu 5 từ đầu
+cka goto 1         # dựng câu 1
+cka check 1        # chấm câu 1
+cka next           # dọn câu hiện tại, dựng câu tiếp theo
+cka goto 5         # nhảy tới câu bất kỳ (dọn câu hiện tại trước)
+cka status         # câu đang dựng + các câu đã PASS
 cka solution 5     # xem lời giải
 ```
 
 Trên iximiuz Labs (playground `k8s-omni`: `cplane-01`, `node-01`, `node-02`), Q8 dùng `node-02` làm worker cần join lại.
-Nếu kubelet trên worker không cài từ apt, Q8 hạ phiên bản bằng cách thay binary tải từ `dl.k8s.io`.
+`cleanup.bash` của Q8 tự đưa worker về đúng phiên bản và join lại cluster nếu câu này bị bỏ qua.
+Tutorial nằm trong thư mục [`iximiuz/`](iximiuz/).
 
 ## Self-test (kiểm tra cả bộ đề)
 

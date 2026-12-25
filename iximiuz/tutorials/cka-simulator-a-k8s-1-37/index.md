@@ -124,376 +124,593 @@ tasks:
       ln -sf /root/CKA-SimA-1.37/scripts/cka /usr/local/bin/cka
       cka help >/dev/null
 
-  init_cka_setup_start:
+  init_q01:
     init: true
     machine: cplane-01
     needs:
       - init_cka_repo
-    timeout_seconds: 60
+    timeout_seconds: 900
     run: |
-      # the lab setup of all 20 questions takes several minutes: run it in the background
-      if command -v systemd-run >/dev/null; then
-        systemd-run --unit=cka-setup-all --collect -E HOME=/root -E KUBECONFIG=/root/.kube/config \
-          /usr/local/bin/cka setup-all
-      else
-        HOME=/root KUBECONFIG=/root/.kube/config setsid nohup /usr/local/bin/cka setup-all >/dev/null 2>&1 < /dev/null &
-      fi
-
-  verify_lab_ready:
-    machine: cplane-01
-    timeout_seconds: 30
-    run: |
-      test -f /root/.cka-sima/setup-all.done
-    hintcheck: |
-      if [ -f /root/.cka-sima/setup-all.current ]; then
-        echo "Setting up the exam environment... now at $(cat /root/.cka-sima/setup-all.current) (of 20)."
-      else
-        echo "Waiting for the exam environment setup to start..."
-      fi
+      HOME=/root KUBECONFIG=/root/.kube/config cka goto 1
 
   verify_q1:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-1
     hintcheck: |
       if [ -f /root/.cka-sima/check-1.log ]; then
-        echo "Last 'cka check 1':"
+        echo "Last check of Question 1:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-1.log | head -6
-      else
-        echo "When you are done, run: cka check 1"
       fi
+
+  next_q1:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "1" ]; then
+        echo "The environment is not on Question 1 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 1 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q2:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-2
     hintcheck: |
       if [ -f /root/.cka-sima/check-2.log ]; then
-        echo "Last 'cka check 2':"
+        echo "Last check of Question 2:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-2.log | head -6
-      else
-        echo "When you are done, run: cka check 2"
       fi
+
+  next_q2:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "2" ]; then
+        echo "The environment is not on Question 2 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 2 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q3:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-3
     hintcheck: |
       if [ -f /root/.cka-sima/check-3.log ]; then
-        echo "Last 'cka check 3':"
+        echo "Last check of Question 3:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-3.log | head -6
-      else
-        echo "When you are done, run: cka check 3"
       fi
+
+  next_q3:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "3" ]; then
+        echo "The environment is not on Question 3 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 3 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q4:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-4
     hintcheck: |
       if [ -f /root/.cka-sima/check-4.log ]; then
-        echo "Last 'cka check 4':"
+        echo "Last check of Question 4:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-4.log | head -6
-      else
-        echo "When you are done, run: cka check 4"
       fi
+
+  next_q4:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "4" ]; then
+        echo "The environment is not on Question 4 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 4 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q5:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-5
     hintcheck: |
       if [ -f /root/.cka-sima/check-5.log ]; then
-        echo "Last 'cka check 5':"
+        echo "Last check of Question 5:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-5.log | head -6
-      else
-        echo "When you are done, run: cka check 5"
       fi
+
+  next_q5:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "5" ]; then
+        echo "The environment is not on Question 5 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 5 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q6:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-6
     hintcheck: |
       if [ -f /root/.cka-sima/check-6.log ]; then
-        echo "Last 'cka check 6':"
+        echo "Last check of Question 6:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-6.log | head -6
-      else
-        echo "When you are done, run: cka check 6"
       fi
+
+  next_q6:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "6" ]; then
+        echo "The environment is not on Question 6 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 6 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q7:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-7
     hintcheck: |
       if [ -f /root/.cka-sima/check-7.log ]; then
-        echo "Last 'cka check 7':"
+        echo "Last check of Question 7:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-7.log | head -6
-      else
-        echo "When you are done, run: cka check 7"
       fi
+
+  next_q7:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "7" ]; then
+        echo "The environment is not on Question 7 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 7 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q8:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-8
     hintcheck: |
       if [ -f /root/.cka-sima/check-8.log ]; then
-        echo "Last 'cka check 8':"
+        echo "Last check of Question 8:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-8.log | head -6
-      else
-        echo "When you are done, run: cka check 8"
       fi
+
+  next_q8:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "8" ]; then
+        echo "The environment is not on Question 8 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 8 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q9:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-9
     hintcheck: |
       if [ -f /root/.cka-sima/check-9.log ]; then
-        echo "Last 'cka check 9':"
+        echo "Last check of Question 9:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-9.log | head -6
-      else
-        echo "When you are done, run: cka check 9"
       fi
+
+  next_q9:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "9" ]; then
+        echo "The environment is not on Question 9 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 9 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q10:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-10
     hintcheck: |
       if [ -f /root/.cka-sima/check-10.log ]; then
-        echo "Last 'cka check 10':"
+        echo "Last check of Question 10:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-10.log | head -6
-      else
-        echo "When you are done, run: cka check 10"
       fi
+
+  next_q10:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "10" ]; then
+        echo "The environment is not on Question 10 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 10 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q11:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-11
     hintcheck: |
       if [ -f /root/.cka-sima/check-11.log ]; then
-        echo "Last 'cka check 11':"
+        echo "Last check of Question 11:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-11.log | head -6
-      else
-        echo "When you are done, run: cka check 11"
       fi
+
+  next_q11:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "11" ]; then
+        echo "The environment is not on Question 11 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 11 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q12:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-12
     hintcheck: |
       if [ -f /root/.cka-sima/check-12.log ]; then
-        echo "Last 'cka check 12':"
+        echo "Last check of Question 12:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-12.log | head -6
-      else
-        echo "When you are done, run: cka check 12"
       fi
+
+  next_q12:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "12" ]; then
+        echo "The environment is not on Question 12 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 12 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q13:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-13
     hintcheck: |
       if [ -f /root/.cka-sima/check-13.log ]; then
-        echo "Last 'cka check 13':"
+        echo "Last check of Question 13:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-13.log | head -6
-      else
-        echo "When you are done, run: cka check 13"
       fi
+
+  next_q13:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "13" ]; then
+        echo "The environment is not on Question 13 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 13 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q14:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-14
     hintcheck: |
       if [ -f /root/.cka-sima/check-14.log ]; then
-        echo "Last 'cka check 14':"
+        echo "Last check of Question 14:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-14.log | head -6
-      else
-        echo "When you are done, run: cka check 14"
       fi
+
+  next_q14:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "14" ]; then
+        echo "The environment is not on Question 14 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 14 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q15:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-15
     hintcheck: |
       if [ -f /root/.cka-sima/check-15.log ]; then
-        echo "Last 'cka check 15':"
+        echo "Last check of Question 15:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-15.log | head -6
-      else
-        echo "When you are done, run: cka check 15"
       fi
+
+  next_q15:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "15" ]; then
+        echo "The environment is not on Question 15 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 15 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q16:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-16
     hintcheck: |
       if [ -f /root/.cka-sima/check-16.log ]; then
-        echo "Last 'cka check 16':"
+        echo "Last check of Question 16:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-16.log | head -6
-      else
-        echo "When you are done, run: cka check 16"
       fi
+
+  next_q16:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "16" ]; then
+        echo "The environment is not on Question 16 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 16 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q17:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-17
     hintcheck: |
       if [ -f /root/.cka-sima/check-17.log ]; then
-        echo "Last 'cka check 17':"
+        echo "Last check of Question 17:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-17.log | head -6
-      else
-        echo "When you are done, run: cka check 17"
       fi
+
+  next_q17:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "17" ]; then
+        echo "The environment is not on Question 17 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 17 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q18:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-18
     hintcheck: |
       if [ -f /root/.cka-sima/check-18.log ]; then
-        echo "Last 'cka check 18':"
+        echo "Last check of Question 18:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-18.log | head -6
-      else
-        echo "When you are done, run: cka check 18"
       fi
+
+  next_q18:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "18" ]; then
+        echo "The environment is not on Question 18 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 18 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q19:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-19
     hintcheck: |
       if [ -f /root/.cka-sima/check-19.log ]; then
-        echo "Last 'cka check 19':"
+        echo "Last check of Question 19:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-19.log | head -6
-      else
-        echo "When you are done, run: cka check 19"
       fi
+
+  next_q19:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "19" ]; then
+        echo "The environment is not on Question 19 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 19 >/dev/null 2>&1 || true
+      fi
+      cka next
 
   verify_q20:
     machine: cplane-01
-    needs:
-      - verify_lab_ready
     timeout_seconds: 15
     run: |
       test -f /root/.cka-sima/passed-20
     hintcheck: |
       if [ -f /root/.cka-sima/check-20.log ]; then
-        echo "Last 'cka check 20':"
+        echo "Last check of Question 20:"
         grep -E 'FAIL|Results' /root/.cka-sima/check-20.log | head -6
-      else
-        echo "When you are done, run: cka check 20"
       fi
+
+  next_q20:
+    machine: cplane-01
+    timeout_seconds: 1500
+    run: |
+      export HOME=/root KUBECONFIG=/root/.kube/config
+      IN=$(echo "x(.input)" | tr a-z A-Z)
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      if [ "$CUR" != "20" ]; then
+        echo "The environment is not on Question 20 (current: ${CUR:-none}) - nothing to do."
+        exit 0
+      fi
+      if [ "$IN" = "NEXT" ]; then
+        cka check 20 >/dev/null 2>&1 || true
+      fi
+      cka next
 ---
-Bộ đề luyện thi **CKA** gồm **17 câu + 3 câu Preview**, dựng lại theo *Killer.sh CKA Simulator A (Kubernetes 1.37)*.
-Bạn làm bài trên một cluster **kubeadm** thật: `cplane-01` (control plane), `node-01` và `node-02` (worker).
-Nguồn: [github.com/anhphan96/CKA-SimA-1.37](https://github.com/anhphan96/CKA-SimA-1.37).
+Bộ đề luyện thi **CKA** gồm **17 câu chính + 3 câu Preview**, dựng lại theo *Killer.sh CKA Simulator A (Kubernetes 1.37)*.
+Bạn làm bài trên một cluster **kubeadm** thật. Nguồn: [github.com/anhphan96/CKA-SimA-1.37](https://github.com/anhphan96/CKA-SimA-1.37).
+
+| Máy | Vai trò |
+|---|---|
+| `cplane-01` | control plane, nơi làm bài (đăng nhập `root`) |
+| `node-01` | worker |
+| `node-02` | worker (Question 8 gỡ node này khỏi cluster) |
+
+Các hostname trong đề gốc của Simulator được đổi thành tên máy ở bảng trên. Các đường dẫn `/course/...` giữ nguyên.
 
 ## Cách làm bài
 
-1. Đợi môi trường được dựng xong (mất vài phút, chạy nền sau khi playground khởi động). Bạn có thể đọc đề trong lúc chờ.
-2. Làm bài trong tab **cplane-01** với quyền `root`. Từ đó có thể `ssh node-01`, `ssh node-02`.
-3. Làm xong câu nào thì chấm câu đó:
+Mỗi lúc chỉ **một câu** được dựng trên cluster. Khi playground khởi động xong, Question 1 đã sẵn sàng.
+
+1. Làm bài trong tab **cplane-01**. Từ đó có thể `ssh node-01` và `ssh node-02`.
+2. Muốn biết mình làm đúng chưa thì chạy `cka check N`: lệnh in PASS/FAIL từng tiêu chí. Câu đạt được đánh dấu ✅ ngay.
+3. Chuyển câu bằng ô nhập ở cuối mỗi câu:
+   - `NEXT`: chấm câu hiện tại, **dọn sạch môi trường** của câu đó, rồi dựng câu tiếp theo.
+   - `SKIP`: bỏ qua không chấm, dọn môi trường rồi dựng câu tiếp theo.
+
+   Việc dọn và dựng câu mới mất từ vài giây đến vài phút. Ô nhập chuyển sang trạng thái hoàn thành khi câu mới đã sẵn sàng.
+
+Lệnh hỗ trợ trên `cplane-01`:
 
 ```bash
-cka check 5        # chấm câu 5, in PASS/FAIL từng tiêu chí
-```
-
-Câu đạt sẽ được đánh dấu ✅ ngay trong bài.
-
-Các lệnh khác:
-
-```bash
-cka status         # tiến độ dựng môi trường + các câu đã PASS
-cka setup 5        # làm lại câu 5 từ đầu (dọn + dựng lại)
+cka status         # câu đang được dựng + các câu đã PASS
+cka check 5        # chấm câu 5
+cka goto 5         # nhảy tới câu 5 (dọn câu hiện tại, dựng câu 5); dùng để quay lại câu cũ
 cka question 5     # in lại đề câu 5 trong terminal
-cka solution 5     # xem lời giải câu 5
 ```
-
-::simple-task
----
-:tasks: tasks
-:name: verify_lab_ready
----
-#active
-Đang dựng môi trường thi (20 câu)...
-
-#completed
-Môi trường đã sẵn sàng. Bắt đầu làm bài! 🚀
-::
 
 ::remark-box
 ---
 kind: warning
 ---
-- **Question 8** đã gỡ `node-02` khỏi cluster và hạ phiên bản kubelet/kubectl của nó. Join lại `node-02` chính là đáp án câu 8.
-- **Question 20** đổi Service CIDR của control plane, nên làm **cuối cùng**.
+- Khi chuyển câu, mọi thứ bạn tạo cho câu cũ đều bị xóa. Hãy chấm (`NEXT` hoặc `cka check N`) trước khi chuyển.
+- Một câu đã được đánh dấu ✅ thì giữ nguyên ✅, kể cả khi bạn quay lại làm câu đó lần nữa.
 - Playground dùng **flannel**, vốn không thực thi NetworkPolicy. Ở Question 15, phần kiểm tra kết nối bị chặn sẽ được bỏ qua.
 ::
 
@@ -515,10 +732,23 @@ Documentation: [configure-access-multiple-clusters](https://kubernetes.io/docs/t
 :name: verify_q1
 ---
 #active
-Làm xong thì chạy `cka check 1` trên cplane-01.
+Chưa chấm. Chạy `cka check 1` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 1 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q1
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 1 sẽ bị dọn sạch, sau đó Question 2 được dựng.
+
+#completed
+Đã dọn Question 1. Question 2 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -565,10 +795,23 @@ Documentation: [docs](https://helm.sh/docs/), [custom-resources](https://kuberne
 :name: verify_q2
 ---
 #active
-Làm xong thì chạy `cka check 2` trên cplane-01.
+Chưa chấm. Chạy `cka check 2` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 2 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q2
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 2 sẽ bị dọn sạch, sau đó Question 3 được dựng.
+
+#completed
+Đã dọn Question 2. Question 3 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -619,10 +862,23 @@ Documentation: [statefulset](https://kubernetes.io/docs/concepts/workloads/contr
 :name: verify_q3
 ---
 #active
-Làm xong thì chạy `cka check 3` trên cplane-01.
+Chưa chấm. Chạy `cka check 3` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 3 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q3
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 3 sẽ bị dọn sạch, sau đó Question 4 được dựng.
+
+#completed
+Đã dọn Question 3. Question 4 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -655,10 +911,23 @@ Documentation: [pod-qos](https://kubernetes.io/docs/concepts/workloads/pods/pod-
 :name: verify_q4
 ---
 #active
-Làm xong thì chạy `cka check 4` trên cplane-01.
+Chưa chấm. Chạy `cka check 4` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 4 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q4
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 4 sẽ bị dọn sạch, sau đó Question 5 được dựng.
+
+#completed
+Đã dọn Question 4. Question 5 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -708,10 +977,23 @@ Documentation: [horizontal-pod-autoscale](https://kubernetes.io/docs/tasks/run-a
 :name: verify_q5
 ---
 #active
-Làm xong thì chạy `cka check 5` trên cplane-01.
+Chưa chấm. Chạy `cka check 5` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 5 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q5
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 5 sẽ bị dọn sạch, sau đó Question 6 được dựng.
+
+#completed
+Đã dọn Question 5. Question 6 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -795,10 +1077,23 @@ Documentation: [persistent-volumes](https://kubernetes.io/docs/concepts/storage/
 :name: verify_q6
 ---
 #active
-Làm xong thì chạy `cka check 6` trên cplane-01.
+Chưa chấm. Chạy `cka check 6` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 6 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q6
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 6 sẽ bị dọn sạch, sau đó Question 7 được dựng.
+
+#completed
+Đã dọn Question 6. Question 7 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -871,10 +1166,23 @@ Documentation: [resource-usage-monitoring](https://kubernetes.io/docs/tasks/debu
 :name: verify_q7
 ---
 #active
-Làm xong thì chạy `cka check 7` trên cplane-01.
+Chưa chấm. Chạy `cka check 7` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 7 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q7
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 7 sẽ bị dọn sạch, sau đó Question 8 được dựng.
+
+#completed
+Đã dọn Question 7. Question 8 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -915,10 +1223,23 @@ Documentation: [kubeadm-upgrade](https://kubernetes.io/docs/tasks/administer-clu
 :name: verify_q8
 ---
 #active
-Làm xong thì chạy `cka check 8` trên cplane-01.
+Chưa chấm. Chạy `cka check 8` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 8 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q8
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 8 sẽ bị dọn sạch, sau đó Question 9 được dựng.
+
+#completed
+Đã dọn Question 8. Question 9 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -983,10 +1304,23 @@ Documentation: [access-api-from-pod](https://kubernetes.io/docs/tasks/run-applic
 :name: verify_q9
 ---
 #active
-Làm xong thì chạy `cka check 9` trên cplane-01.
+Chưa chấm. Chạy `cka check 9` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 9 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q9
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 9 sẽ bị dọn sạch, sau đó Question 10 được dựng.
+
+#completed
+Đã dọn Question 9. Question 10 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1029,10 +1363,23 @@ Documentation: [rbac](https://kubernetes.io/docs/reference/access-authn-authz/rb
 :name: verify_q10
 ---
 #active
-Làm xong thì chạy `cka check 10` trên cplane-01.
+Chưa chấm. Chạy `cka check 10` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 10 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q10
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 10 sẽ bị dọn sạch, sau đó Question 11 được dựng.
+
+#completed
+Đã dọn Question 10. Question 11 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1068,10 +1415,23 @@ Documentation: [daemonset](https://kubernetes.io/docs/concepts/workloads/control
 :name: verify_q11
 ---
 #active
-Làm xong thì chạy `cka check 11` trên cplane-01.
+Chưa chấm. Chạy `cka check 11` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 11 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q11
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 11 sẽ bị dọn sạch, sau đó Question 12 được dựng.
+
+#completed
+Đã dọn Question 11. Question 12 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1130,7 +1490,7 @@ Implement the following in Namespace project-tiger:
 4. Second container named container2 with image registry.k8s.io/pause:3.10
 5. There should only ever be one Pod of that Deployment running on one worker node, use topologyKey: kubernetes.io/hostname for this
 
-Note: this cluster has two worker nodes (node-01, node-02), so the expected result is 2/3 Ready and one Pod Pending. node-02 only counts after you solved Question 8 (before that it is 1/3 Ready).
+Note: this cluster has two worker nodes (node-01, node-02), so the expected result is 2/3 Ready and one Pod Pending.
 
 Documentation: [inter-pod-affinity-and-anti-affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity), [topology-spread-constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
 
@@ -1140,10 +1500,23 @@ Documentation: [inter-pod-affinity-and-anti-affinity](https://kubernetes.io/docs
 :name: verify_q12
 ---
 #active
-Làm xong thì chạy `cka check 12` trên cplane-01.
+Chưa chấm. Chạy `cka check 12` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 12 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q12
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 12 sẽ bị dọn sạch, sau đó Question 13 được dựng.
+
+#completed
+Đã dọn Question 12. Question 13 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1230,10 +1603,23 @@ Documentation: [gateway](https://kubernetes.io/docs/concepts/services-networking
 :name: verify_q13
 ---
 #active
-Làm xong thì chạy `cka check 13` trên cplane-01.
+Chưa chấm. Chạy `cka check 13` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 13 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q13
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 13 sẽ bị dọn sạch, sau đó Question 14 được dựng.
+
+#completed
+Đã dọn Question 13. Question 14 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1322,10 +1708,23 @@ Documentation: [kubeadm-certs](https://kubernetes.io/docs/tasks/administer-clust
 :name: verify_q14
 ---
 #active
-Làm xong thì chạy `cka check 14` trên cplane-01.
+Chưa chấm. Chạy `cka check 14` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 14 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q14
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 14 sẽ bị dọn sạch, sau đó Question 15 được dựng.
+
+#completed
+Đã dọn Question 14. Question 15 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1377,10 +1776,23 @@ Documentation: [network-policies](https://kubernetes.io/docs/concepts/services-n
 :name: verify_q15
 ---
 #active
-Làm xong thì chạy `cka check 15` trên cplane-01.
+Chưa chấm. Chạy `cka check 15` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 15 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q15
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 15 sẽ bị dọn sạch, sau đó Question 16 được dựng.
+
+#completed
+Đã dọn Question 15. Question 16 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1458,10 +1870,23 @@ Documentation: [dns-custom-nameservers](https://kubernetes.io/docs/tasks/adminis
 :name: verify_q16
 ---
 #active
-Làm xong thì chạy `cka check 16` trên cplane-01.
+Chưa chấm. Chạy `cka check 16` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 16 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q16
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 16 sẽ bị dọn sạch, sau đó Question 17 được dựng.
+
+#completed
+Đã dọn Question 16. Question 17 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1514,10 +1939,23 @@ Documentation: [crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/cri
 :name: verify_q17
 ---
 #active
-Làm xong thì chạy `cka check 17` trên cplane-01.
+Chưa chấm. Chạy `cka check 17` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 17 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q17
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 17 sẽ bị dọn sạch, sau đó Question 18 được dựng.
+
+#completed
+Đã dọn Question 17. Question 18 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1542,6 +1980,10 @@ cat /course/17/pod-container.txt /course/17/pod-container.log
 ```
 ::
 
+## Preview Questions
+
+Ba câu dưới đây là phần Preview của Simulator, không thuộc 17 câu chính.
+
 ## Question 18 | Preview Question 1 | ETCD Information
 
 The cluster admin asked you to find out the following information about etcd running on the controlplane:
@@ -1562,10 +2004,23 @@ Documentation: [configure-upgrade-etcd](https://kubernetes.io/docs/tasks/adminis
 :name: verify_q18
 ---
 #active
-Làm xong thì chạy `cka check 18` trên cplane-01.
+Chưa chấm. Chạy `cka check 18` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 18 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q18
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 18 sẽ bị dọn sạch, sau đó Question 19 được dựng.
+
+#completed
+Đã dọn Question 18. Question 19 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1611,10 +2066,23 @@ Documentation: [service](https://kubernetes.io/docs/concepts/services-networking
 :name: verify_q19
 ---
 #active
-Làm xong thì chạy `cka check 19` trên cplane-01.
+Chưa chấm. Chạy `cka check 19` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 19 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q19
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 19 sẽ bị dọn sạch, sau đó Question 20 được dựng.
+
+#completed
+Đã dọn Question 19. Question 20 đã sẵn sàng, kéo xuống để làm tiếp.
 ::
 
 ::hint-box
@@ -1655,10 +2123,23 @@ Documentation: [extend-service-ip-ranges](https://kubernetes.io/docs/tasks/netwo
 :name: verify_q20
 ---
 #active
-Làm xong thì chạy `cka check 20` trên cplane-01.
+Chưa chấm. Chạy `cka check 20` hoặc nhập `NEXT` bên dưới.
 
 #completed
 Question 20 đạt! ✅
+::
+
+::user-input-task
+---
+:tasks: tasks
+:name: next_q20
+:validateRegex: ^[ ]*([Nn][Ee][Xx][Tt]|[Ss][Kk][Ii][Pp])[ ]*$
+---
+#active
+Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trường của Question 20 sẽ bị dọn sạch, sau đó bài thi kết thúc.
+
+#completed
+Đã dọn Question 20. Bạn đã làm hết 20 câu.
 ::
 
 ::hint-box
