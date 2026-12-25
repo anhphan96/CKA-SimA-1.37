@@ -25,6 +25,7 @@ playground:
   startupFiles:
     - path: /root/.ssh/config
       mode: "600"
+      owner: "0:0"
       machines: [cplane-01]
       content: |
         Host *
