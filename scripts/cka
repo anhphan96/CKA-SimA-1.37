@@ -1,0 +1,72 @@
+#!/bin/bash
+# cka - helper for running this lab set as one exam session (used by the iximiuz Labs tutorial,
+# works on Killercoda too).
+#
+#   cka setup-all        set up every question (order: 1-7, 9-20, then 8), log to /root/.cka-sima/setup-all.log
+#   cka setup N          (re)create question N from scratch: cleanup + setup
+#   cka check N          grade question N (runs validate.bash); records the result for the tutorial
+#   cka question N       print the question text
+#   cka solution N       print the solution notes
+#   cka status           show setup progress and which questions passed
+set -uo pipefail
+
+BASE_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+STATE_DIR=/root/.cka-sima
+ORDER="1 2 3 4 5 6 7 9 10 11 12 13 14 15 16 17 18 19 20 8"
+mkdir -p "$STATE_DIR"
+
+[[ $EUID -eq 0 ]] || { echo "cka: run as root (sudo -i)" >&2; exit 1; }
+
+qdir() {
+  local d
+  d=$(find "$BASE_DIR" -maxdepth 1 -type d -name "Question-$1-*" | sed -n 1p)
+  [[ -n "$d" ]] || { echo "cka: question $1 not found" >&2; exit 1; }
+  echo "$d"
+}
+
+need_n() { [[ "${1:-}" =~ ^[0-9]+$ ]] || { echo "usage: cka $CMD <question-number>" >&2; exit 1; }; }
+
+CMD="${1:-help}"; shift || true
+case "$CMD" in
+  setup-all)
+    : > "$STATE_DIR/setup-all.log"
+    rm -f "$STATE_DIR/setup-all.done" "$STATE_DIR"/passed-* "$STATE_DIR"/setup-*.rc
+    for n in $ORDER; do
+      d=$(qdir "$n")
+      echo "===== Q$n $(basename "$d") $(date +%T)" >> "$STATE_DIR/setup-all.log"
+      echo "Q$n" > "$STATE_DIR/setup-all.current"
+      timeout 900 bash "$d/LabSetUp.bash" >> "$STATE_DIR/setup-all.log" 2>&1
+      echo $? > "$STATE_DIR/setup-$n.rc"
+    done
+    rm -f "$STATE_DIR/setup-all.current"
+    date +%T > "$STATE_DIR/setup-all.done"
+    ;;
+  setup)
+    need_n "${1:-}"; d=$(qdir "$1")
+    rm -f "$STATE_DIR/passed-$1"
+    [[ -f "$d/cleanup.bash" ]] && bash "$d/cleanup.bash" >/dev/null 2>&1
+    bash "$d/LabSetUp.bash"; rc=$?
+    echo $rc > "$STATE_DIR/setup-$1.rc"
+    exit $rc
+    ;;
+  check)
+    need_n "${1:-}"; d=$(qdir "$1")
+    bash "$d/validate.bash" 2>&1 | tee "$STATE_DIR/check-$1.log"
+    rc=${PIPESTATUS[0]}
+    if [[ $rc -eq 0 ]]; then date +%T > "$STATE_DIR/passed-$1"; else rm -f "$STATE_DIR/passed-$1"; fi
+    exit $rc
+    ;;
+  question) need_n "${1:-}"; sed 's/^# \{0,1\}//' "$(qdir "$1")/Questions.bash" | grep -v '^!/bin/bash' ;;
+  solution) need_n "${1:-}"; cat "$(qdir "$1")/SolutionNotes.bash" ;;
+  status)
+    if [[ -f "$STATE_DIR/setup-all.done" ]]; then echo "Setup: done at $(cat "$STATE_DIR/setup-all.done")"
+    elif [[ -f "$STATE_DIR/setup-all.current" ]]; then echo "Setup: running ($(cat "$STATE_DIR/setup-all.current"))"
+    else echo "Setup: not started"; fi
+    for n in $(echo "$ORDER" | tr ' ' '\n' | sort -n); do
+      s="-"; [[ -f "$STATE_DIR/passed-$n" ]] && s="PASSED"
+      r=$(cat "$STATE_DIR/setup-$n.rc" 2>/dev/null || echo "?")
+      printf 'Q%-3s setup_rc=%-2s %s\n' "$n" "$r" "$s"
+    done
+    ;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

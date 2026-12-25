@@ -53,8 +53,13 @@ check "backend-0 -> db1-0:1111 works" \
   bash -c 'kubectl -n project-snake exec backend-0 -- curl -s -m 5 $(ip db1-0):1111 | grep -q "database one"'
 check "backend-0 -> db2-0:2222 works" \
   bash -c 'kubectl -n project-snake exec backend-0 -- curl -s -m 5 $(ip db2-0):2222 | grep -q "database two"'
-check "backend-0 -> vault-0:3333 is blocked (needs a CNI that enforces NetworkPolicy)" \
-  bash -c '! kubectl -n project-snake exec backend-0 -- curl -s -m 3 $(ip vault-0):3333'
+# flannel alone does not enforce NetworkPolicy: only test blocking if a policy engine is present
+if kubectl get ds -A -o name 2>/dev/null | grep -qiE 'calico|cilium|weave|antrea|kube-router'; then
+  check "backend-0 -> vault-0:3333 is blocked" \
+    bash -c '! kubectl -n project-snake exec backend-0 -- curl -s -m 3 $(ip vault-0):3333'
+else
+  echo "  SKIP: backend-0 -> vault-0:3333 blocked (this cluster's CNI does not enforce NetworkPolicy)"
+fi
 
 echo ""
 echo "Results: $PASS/$TOTAL passed, $FAIL failed"

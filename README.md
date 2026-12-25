@@ -104,6 +104,22 @@ scripts/cleanup-question.sh all
 - Trạng thái nội bộ (backup Corefile, manifest gốc, StorageClass mặc định, …) được lưu ở `/root/.cka-sima/`.
 - Đề bài, lời giải và tiêu chí chấm được dựng lại từ đề Simulator A. Đây là tài liệu luyện tập, không phải đề thi thật.
 
+## Làm như một bài thi (lệnh `cka`)
+
+`scripts/cka` dựng cả 20 câu một lượt rồi chấm từng câu, giống một buổi thi thật (tutorial trên iximiuz Labs dùng lệnh này):
+
+```bash
+ln -sf "$PWD/scripts/cka" /usr/local/bin/cka
+cka setup-all      # dựng cả 20 câu (1-7, 9-20, rồi 8), log ở /root/.cka-sima/setup-all.log
+cka status         # tiến độ + các câu đã PASS
+cka check 5        # chấm câu 5
+cka setup 5        # làm lại câu 5 từ đầu
+cka solution 5     # xem lời giải
+```
+
+Trên iximiuz Labs (playground `k8s-omni`: `cplane-01`, `node-01`, `node-02`), Q8 dùng `node-02` làm worker cần join lại.
+Nếu kubelet trên worker không cài từ apt, Q8 hạ phiên bản bằng cách thay binary tải từ `dl.k8s.io`.
+
 ## Self-test (kiểm tra cả bộ đề)
 
 `tests/run-selftest.sh` chạy cho từng câu: setup → lời giải mẫu (`tests/auto-solve.sh`) → validate, rồi ghi kết quả vào `/root/report.txt`.
