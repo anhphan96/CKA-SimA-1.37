@@ -1,19 +1,18 @@
 #!/bin/bash
-# setup_question.sh — one-shot setup of any CKA-SimA-PREP-1.37 lab question.
+# setup_question.sh — one-shot setup of any CKA-SimA-1.37 lab question.
 #
 # Killercoda one-liner (paste into the playground terminal):
-#   CKA_REPO_URL=https://github.com/<you>/CKA-SimA-PREP-1.37.git \
-#     bash <(curl -fsSL https://raw.githubusercontent.com/<you>/CKA-SimA-PREP-1.37/main/scripts/setup_question.sh) 15
+#   bash <(curl -fsSL https://raw.githubusercontent.com/anhphan96/CKA-SimA-1.37/main/scripts/setup_question.sh) 15
 #
 # From inside a local clone:
 #   ./scripts/setup_question.sh 15
 #
 # After solving, validate with:
-#   scripts/validate-question.sh 15   (from ~/CKA-SimA-PREP-1.37)
+#   scripts/validate-question.sh 15   (from ~/CKA-SimA-1.37)
 set -euo pipefail
 
-REPO_URL="${CKA_REPO_URL:-https://github.com/<you>/CKA-SimA-PREP-1.37.git}"
-REPO_DIR="${CKA_PREP_DIR:-$HOME/CKA-SimA-PREP-1.37}"
+REPO_URL="${CKA_REPO_URL:-https://github.com/anhphan96/CKA-SimA-1.37.git}"
+REPO_DIR="${CKA_PREP_DIR:-$HOME/CKA-SimA-1.37}"
 
 Q="${1:-}"
 if [[ -z "$Q" ]]; then
@@ -45,4 +44,4 @@ fi
 
 cd "$REPO_DIR"
 echo "==> Setting up question: $Q"
-exec scripts/run-question.sh "$Q"
+exec bash scripts/run-question.sh "$Q"

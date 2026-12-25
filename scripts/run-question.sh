@@ -43,7 +43,7 @@ SOLUTION="$QUESTION_DIR/SolutionNotes.bash"
 chmod +x "$SETUP"
 
 echo "==> Running lab setup for $QUESTION_DIR"
-"$SETUP"
+bash "$SETUP"
 
 echo
 echo "==> Question"

@@ -52,19 +52,21 @@ Tên host trong Simulator (`cka9412`, `cka3962-node1`, …) được đổi thà
 
 ### 1. Đưa repo lên Killercoda
 
-Cách khuyên dùng: push thư mục này lên GitHub của bạn, rồi trong terminal Killercoda chạy:
+Mở [Killercoda CKA playground](https://killercoda.com/playgrounds/scenario/cka), trong terminal chạy:
 
 ```bash
-git clone https://github.com/<you>/CKA-SimA-PREP-1.37.git ~/CKA-SimA-PREP-1.37
-cd ~/CKA-SimA-PREP-1.37
-chmod +x scripts/*.sh */*.bash
+git clone https://github.com/anhphan96/CKA-SimA-1.37.git ~/CKA-SimA-1.37
+cd ~/CKA-SimA-1.37
+chmod +x scripts/*.sh */*.bash tests/*.sh
 ```
 
-Lệnh một dòng (sau khi đã push lên GitHub):
+> Mọi lệnh ở các bước sau đều chạy trong thư mục `~/CKA-SimA-1.37`.
+
+Hoặc dùng lệnh một dòng: tự clone vào `~/CKA-SimA-1.37` (nếu chưa có) rồi dựng luôn câu 5:
 
 ```bash
-CKA_REPO_URL=https://github.com/<you>/CKA-SimA-PREP-1.37.git \
-  bash <(curl -fsSL https://raw.githubusercontent.com/<you>/CKA-SimA-PREP-1.37/main/scripts/setup_question.sh) 5
+bash <(curl -fsSL https://raw.githubusercontent.com/anhphan96/CKA-SimA-1.37/main/scripts/setup_question.sh) 5
+cd ~/CKA-SimA-1.37
 ```
 
 ### 2. Làm bài
