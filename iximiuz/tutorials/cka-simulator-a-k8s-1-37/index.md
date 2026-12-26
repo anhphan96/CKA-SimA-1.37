@@ -17,7 +17,7 @@ tagz:
   - certification
 
 createdAt: 2026-12-25
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 
 playground:
   name: k8s-omni
@@ -161,21 +161,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 1 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "1" ]; then
-        echo "The environment is not on Question 1 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 1 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "1" ] && [ "$IN" = "NEXT" ]; then
         cka check 1 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 1 -lt 20 ]; then cka goto $((1 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q2:
     machine: cplane-01
@@ -193,21 +198,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 2 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "2" ]; then
-        echo "The environment is not on Question 2 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 2 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "2" ] && [ "$IN" = "NEXT" ]; then
         cka check 2 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 2 -lt 20 ]; then cka goto $((2 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q3:
     machine: cplane-01
@@ -225,21 +235,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 3 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "3" ]; then
-        echo "The environment is not on Question 3 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 3 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "3" ] && [ "$IN" = "NEXT" ]; then
         cka check 3 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 3 -lt 20 ]; then cka goto $((3 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q4:
     machine: cplane-01
@@ -257,21 +272,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 4 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "4" ]; then
-        echo "The environment is not on Question 4 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 4 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "4" ] && [ "$IN" = "NEXT" ]; then
         cka check 4 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 4 -lt 20 ]; then cka goto $((4 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q5:
     machine: cplane-01
@@ -289,21 +309,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 5 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "5" ]; then
-        echo "The environment is not on Question 5 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 5 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "5" ] && [ "$IN" = "NEXT" ]; then
         cka check 5 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 5 -lt 20 ]; then cka goto $((5 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q6:
     machine: cplane-01
@@ -321,21 +346,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 6 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "6" ]; then
-        echo "The environment is not on Question 6 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 6 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "6" ] && [ "$IN" = "NEXT" ]; then
         cka check 6 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 6 -lt 20 ]; then cka goto $((6 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q7:
     machine: cplane-01
@@ -353,21 +383,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 7 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "7" ]; then
-        echo "The environment is not on Question 7 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 7 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "7" ] && [ "$IN" = "NEXT" ]; then
         cka check 7 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 7 -lt 20 ]; then cka goto $((7 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q8:
     machine: cplane-01
@@ -385,21 +420,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 8 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "8" ]; then
-        echo "The environment is not on Question 8 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 8 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "8" ] && [ "$IN" = "NEXT" ]; then
         cka check 8 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 8 -lt 20 ]; then cka goto $((8 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q9:
     machine: cplane-01
@@ -417,21 +457,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 9 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "9" ]; then
-        echo "The environment is not on Question 9 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 9 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "9" ] && [ "$IN" = "NEXT" ]; then
         cka check 9 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 9 -lt 20 ]; then cka goto $((9 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q10:
     machine: cplane-01
@@ -449,21 +494,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 10 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "10" ]; then
-        echo "The environment is not on Question 10 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 10 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "10" ] && [ "$IN" = "NEXT" ]; then
         cka check 10 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 10 -lt 20 ]; then cka goto $((10 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q11:
     machine: cplane-01
@@ -481,21 +531,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 11 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "11" ]; then
-        echo "The environment is not on Question 11 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 11 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "11" ] && [ "$IN" = "NEXT" ]; then
         cka check 11 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 11 -lt 20 ]; then cka goto $((11 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q12:
     machine: cplane-01
@@ -513,21 +568,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 12 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "12" ]; then
-        echo "The environment is not on Question 12 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 12 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "12" ] && [ "$IN" = "NEXT" ]; then
         cka check 12 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 12 -lt 20 ]; then cka goto $((12 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q13:
     machine: cplane-01
@@ -545,21 +605,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 13 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "13" ]; then
-        echo "The environment is not on Question 13 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 13 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "13" ] && [ "$IN" = "NEXT" ]; then
         cka check 13 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 13 -lt 20 ]; then cka goto $((13 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q14:
     machine: cplane-01
@@ -577,21 +642,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 14 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "14" ]; then
-        echo "The environment is not on Question 14 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 14 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "14" ] && [ "$IN" = "NEXT" ]; then
         cka check 14 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 14 -lt 20 ]; then cka goto $((14 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q15:
     machine: cplane-01
@@ -609,21 +679,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 15 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "15" ]; then
-        echo "The environment is not on Question 15 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 15 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "15" ] && [ "$IN" = "NEXT" ]; then
         cka check 15 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 15 -lt 20 ]; then cka goto $((15 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q16:
     machine: cplane-01
@@ -641,21 +716,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 16 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "16" ]; then
-        echo "The environment is not on Question 16 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 16 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "16" ] && [ "$IN" = "NEXT" ]; then
         cka check 16 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 16 -lt 20 ]; then cka goto $((16 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q17:
     machine: cplane-01
@@ -673,21 +753,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 17 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "17" ]; then
-        echo "The environment is not on Question 17 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 17 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "17" ] && [ "$IN" = "NEXT" ]; then
         cka check 17 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 17 -lt 20 ]; then cka goto $((17 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q18:
     machine: cplane-01
@@ -705,21 +790,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 18 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "18" ]; then
-        echo "The environment is not on Question 18 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 18 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "18" ] && [ "$IN" = "NEXT" ]; then
         cka check 18 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 18 -lt 20 ]; then cka goto $((18 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q19:
     machine: cplane-01
@@ -737,21 +827,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 19 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "19" ]; then
-        echo "The environment is not on Question 19 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 19 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "19" ] && [ "$IN" = "NEXT" ]; then
         cka check 19 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 19 -lt 20 ]; then cka goto $((19 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q20:
     machine: cplane-01
@@ -769,21 +864,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 20 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-sima/current 2>/dev/null || true)
-      if [ "$CUR" != "20" ]; then
-        echo "The environment is not on Question 20 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 20 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "20" ] && [ "$IN" = "NEXT" ]; then
         cka check 20 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 20 -lt 20 ]; then cka goto $((20 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 ---
 Bộ đề luyện thi **CKA** gồm **17 câu chính + 3 câu Preview**, dựng lại theo *Killer.sh CKA Simulator A (Kubernetes 1.37)*.
 Bạn làm bài trên một cluster **kubeadm** thật. Nguồn: [github.com/anhphan96/CKA-SimA-1.37](https://github.com/anhphan96/CKA-SimA-1.37).
@@ -835,6 +935,24 @@ You're asked to extract the following information from kubeconfig file `/course/
 3. Write the `client-certificate` of user `account-0027` base64-decoded into `/course/1/cert`
 
 Documentation: [configure-access-multiple-clusters](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/), [organize-cluster-access-kubeconfig](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+diff <(kubectl \
+  --kubeconfig /course/1/kubeconfig config get-contexts \
+  -o name) /course/1/contexts && echo contexts OK
+diff <(kubectl \
+  --kubeconfig /course/1/kubeconfig config current-context) /course/1/current-context \
+  && echo current OK
+# a readable certificate (not base64 text)
+openssl x509 -in /course/1/cert -noout -subject
+```
+::
 
 ::simple-task
 ---
@@ -904,6 +1022,23 @@ Note: It is not required for `cert-manager` to issue real certificates.
 Installing the Helm Chart and the ClusterIssuer resource as requested is enough
 
 Documentation: [docs](https://helm.sh/docs/), [custom-resources](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# release cert-manager, STATUS deployed
+helm -n cert-manager ls
+kubectl -n cert-manager get pods                 # all Running
+# CRDs installed by the chart
+kubectl get crd | grep cert-manager.io
+# http://example.com/crl
+kubectl get clusterissuer -o yaml | grep -A2 crlDistributionPoints
+```
+::
 
 ::simple-task
 ---
@@ -976,6 +1111,18 @@ The Project H800 management asked you to scale these down to one replica to save
 
 Documentation: [statefulset](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/), [scale-stateful-set](https://kubernetes.io/docs/tasks/run-application/scale-stateful-set/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n project-h800 get sts                  # o3db READY 1/1
+kubectl -n project-h800 get pods | grep o3db     # one Pod only
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1024,6 +1171,20 @@ Check all available Pods in the Namespace `project-c13` and find the names of th
 Write the Pod names into `/course/4/pods-terminated-first.txt` (one per line).
 
 Documentation: [pod-qos](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/), [node-pressure-eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n project-c13 get pods \
+  -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass
+# exactly the BestEffort Pods
+cat /course/4/pods-terminated-first.txt
+```
+::
 
 ::simple-task
 ---
@@ -1096,6 +1257,25 @@ Using the Kustomize config at `/course/5/api-gateway` do the following:
 4. Apply your changes for staging and prod so they're reflected in the cluster
 
 Documentation: [horizontal-pod-autoscale](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/), [kustomization](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl kustomize /course/5/api-gateway/staging | grep \
+  -A12 'kind: HorizontalPodAutoscaler'
+# prod: max 6
+kubectl kustomize /course/5/api-gateway/prod | grep \
+  -E 'maxReplicas|minReplicas'
+# HPA api-gateway 2-4, no horizontal-scaling-config
+kubectl -n api-gateway-staging get hpa,cm
+# HPA api-gateway 2-6, no horizontal-scaling-config
+kubectl -n api-gateway-prod get hpa,cm
+```
+::
 
 ::simple-task
 ---
@@ -1201,6 +1381,22 @@ kubectl -n api-gateway-prod get hpa,cm
 
 Documentation: [persistent-volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/), [configure-persistent-volume-storage](https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# 2Gi RWO Bound to project-t230/safari-pvc, no StorageClass
+kubectl get pv safari-pv
+kubectl -n project-t230 get pvc safari-pvc       # Bound
+kubectl -n project-t230 get deploy safari        # READY 1/1
+kubectl -n project-t230 get deploy safari -o yaml | grep -B2 \
+  -A2 '/tmp/safari-data'
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1294,6 +1490,20 @@ Write two bash scripts which use kubectl:
 
 Documentation: [resource-usage-monitoring](https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-usage-monitoring/), [quick-reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# kubectl top node output
+bash /course/7/node.sh
+# Pods with their containers (kubectl top pod --containers)
+bash /course/7/pod.sh
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1350,6 +1560,19 @@ Your coworker notified you that node `node-02` is running an older Kubernetes ve
 Note: You can connect to the worker node using: `ssh node-02`
 
 Documentation: [kubeadm-upgrade](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/), [kubeadm-join](https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-join/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# the worker is Ready with the controlplane's version
+kubectl get nodes -o wide
+ssh node-02 'kubelet --version; kubeadm version -o short'
+```
+::
 
 ::simple-task
 ---
@@ -1440,6 +1663,22 @@ There is ServiceAccount `secret-reader` in Namespace `project-swan`.
 
 Documentation: [access-api-from-pod](https://kubernetes.io/docs/tasks/run-application/access-api-from-pod/), [configure-service-account](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# secret-reader
+kubectl -n project-swan get pod api-contact \
+  -o jsonpath='{.spec.serviceAccountName}'; echo
+# a SecretList from the API
+head -c 300 /course/9/result.json
+grep -c '"kind": "SecretList"' /course/9/result.json
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1510,6 +1749,28 @@ These should allow the new SA to only create Secrets and ConfigMaps in that Name
 
 Documentation: [rbac](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), [configure-service-account](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# yes
+kubectl -n project-hamster auth can-i create secret \
+  --as system:serviceaccount:project-hamster:processor
+# yes
+kubectl -n project-hamster auth can-i create configmap \
+  --as system:serviceaccount:project-hamster:processor
+# no
+kubectl -n project-hamster auth can-i get secret \
+  --as system:serviceaccount:project-hamster:processor
+# no
+kubectl -n project-hamster auth can-i create pod \
+  --as system:serviceaccount:project-hamster:processor
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1574,6 +1835,22 @@ The Pods it creates should request **10 millicore** cpu and **10 mebibyte** memo
 The Pods of that DaemonSet should run on all nodes, also controlplanes.
 
 Documentation: [daemonset](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/), [taint-and-toleration](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# DESIRED = READY = number of nodes
+kubectl -n project-tiger get ds ds-important
+# one Pod on every node, controlplane too
+kubectl -n project-tiger get pods -l id=ds-important -o wide
+kubectl -n project-tiger get ds ds-important \
+  -o jsonpath='{.spec.template.spec.containers[0].resources}'; echo
+```
+::
 
 ::simple-task
 ---
@@ -1661,6 +1938,22 @@ Implement the following in Namespace `project-tiger`:
 Note: this cluster has two worker nodes (`node-01`, `node-02`), so the expected result is 2/3 Ready and one Pod Pending.
 
 Documentation: [inter-pod-affinity-and-anti-affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity), [topology-spread-constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# 2/3 READY with two workers
+kubectl -n project-tiger get deploy deploy-important
+# one Pod per worker, the third Pending
+kubectl -n project-tiger get pods -l id=very-important -o wide
+kubectl -n project-tiger get deploy deploy-important \
+  -o jsonpath='{.spec.template.spec.containers[*].name}'; echo
+```
+::
 
 ::simple-task
 ---
@@ -1759,7 +2052,7 @@ Perform the following in Namespace `project-r500` and for the already existing G
 1. Create a new HTTPRoute named `traffic-director` which replicates the routes from the old Ingress
 2. Extend the new HTTPRoute with path `/auto` which forwards to mobile backend if the User-Agent is exactly mobile and to desktop backend otherwise
 
-The existing Gateway is reachable at http://r500.gateway:30080 which means your implementation should work for these commands:
+The existing Gateway is reachable at `http://r500.gateway:30080` which means your implementation should work for these commands:
 
 ```bash
 curl r500.gateway:30080/desktop
@@ -1769,6 +2062,23 @@ curl r500.gateway:30080/auto
 ```
 
 Documentation: [gateway](https://kubernetes.io/docs/concepts/services-networking/gateway/), [httproute](https://gateway-api.sigs.k8s.io/reference/spec/#httproute)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n project-r500 get httproute traffic-director
+curl -s r500.gateway:30080/desktop
+curl -s r500.gateway:30080/mobile
+# mobile backend
+curl -s r500.gateway:30080/auto -H "User-Agent: mobile"
+# desktop backend
+curl -s r500.gateway:30080/auto
+```
+::
 
 ::simple-task
 ---
@@ -1876,6 +2186,21 @@ Perform some tasks on cluster certificates:
 
 Documentation: [kubeadm-certs](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.crt
+kubeadm certs check-expiration | grep apiserver
+cat /course/14/expiration                        # same date
+# kubeadm certs renew apiserver
+cat /course/14/kubeadm-renew-certs.sh
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1952,6 +2277,24 @@ Note: this playground uses flannel, which does not enforce NetworkPolicies.
 The checker verifies the policy itself; the "vault is blocked" connectivity test is skipped.
 
 Documentation: [network-policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n project-snake get pods -o wide -L app
+kubectl -n project-snake describe netpol np-backend
+# from a backend Pod: db1:1111 and db2:2222 work, vault:3333 must
+# time out
+kubectl -n project-snake exec <backend-pod> -- curl -s -m 2 \
+  <db1-ip>:1111
+kubectl -n project-snake exec <backend-pod> -- curl -s -m 2 \
+  <vault-ip>:3333
+```
+::
 
 ::simple-task
 ---
@@ -2059,6 +2402,20 @@ nslookup kubernetes.default.svc.custom-domain
 
 Documentation: [dns-custom-nameservers](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/), [dns-pod-service](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+ls -la /course/16/coredns_backup.yaml
+kubectl -n kube-system get cm coredns -o yaml | grep custom-domain
+kubectl run dns-test --rm -it --restart=Never --image=busybox:1 \
+  -- nslookup kubernetes.default.svc.custom-domain
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -2135,6 +2492,22 @@ Note: You can connect to the worker node using: `ssh node-01` / `ssh node-02`
 
 Documentation: [crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# the node it runs on
+kubectl -n project-tiger get pod tigers-reunite -o wide
+# <container-id> io.containerd.runc.v2
+cat /course/17/pod-container.txt
+ssh <node> crictl ps --name tigers-reunite       # same container ID
+head -3 /course/17/pod-container.log
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -2206,6 +2579,20 @@ Write this information into `/course/p1/etcd-info.txt`
 
 Documentation: [configure-upgrade-etcd](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/), [certificates](https://kubernetes.io/docs/setup/best-practices/certificates/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+cat /course/p1/etcd-info.txt
+grep \
+  -E 'key-file|client-cert-auth' /etc/kubernetes/manifests/etcd.yaml
+openssl x509 -noout -enddate -in /etc/kubernetes/pki/etcd/server.crt
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -2272,6 +2659,22 @@ For this perform the following in Namespace `project-hamster`:
 
 Documentation: [service](https://kubernetes.io/docs/concepts/services-networking/service/), [kube-proxy](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-proxy/)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# KUBE-SVC / KUBE-SEP rules of p2-service
+cat /course/p2/iptables.txt
+# must be gone (step 4)
+kubectl -n project-hamster get svc p2-service
+# 0 after deleting the Service
+iptables-save | grep -c p2-service
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -2330,6 +2733,21 @@ iptables-save | grep p2-service          # nothing anymore
 Note: The second Service should get an IP address from the new CIDR range
 
 Documentation: [extend-service-ip-ranges](https://kubernetes.io/docs/tasks/network/extend-service-ip-ranges/), [service](https://kubernetes.io/docs/concepts/services-networking/service/)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# service2 IP inside 11.96.0.0/12
+kubectl get svc check-ip-service check-ip-service2
+grep service-cluster-ip-range /etc/kubernetes/manifests/kube-apiserver.yaml /etc/kubernetes/manifests/kube-controller-manager.yaml
+# newer clusters: ServiceCIDR objects
+kubectl get servicecidr 2>/dev/null
+```
+::
 
 ::simple-task
 ---
