@@ -36,6 +36,11 @@ check "Helm release 'cert-manager' is deployed in namespace 'cert-manager'" \
 check "Release uses chart jetstack/cert-manager" \
   bash -c 'helm -n cert-manager list -o json | python3 -c "import sys,json; r=[x for x in json.load(sys.stdin) if x[\"name\"]==\"cert-manager\"]; sys.exit(0 if r and r[0][\"chart\"].startswith(\"cert-manager-\") else 1)"'
 
+if ! helm -n cert-manager status cert-manager >/dev/null 2>&1; then
+  echo "    helm releases found (the release NAME must be cert-manager):"
+  helm list -A 2>/dev/null | sed 's/^/      /'
+fi
+
 check "CRD clusterissuers.cert-manager.io exists (crds.enabled=true)" \
   kubectl get crd clusterissuers.cert-manager.io
 
