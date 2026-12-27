@@ -17,7 +17,7 @@ tagz:
   - certification
 
 createdAt: 2026-12-25
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 
 playground:
   name: k8s-omni
@@ -122,6 +122,12 @@ tasks:
       chmod +x /root/CKA-SimA-1.37/scripts/* /root/CKA-SimA-1.37/*/*.bash
       ln -sf /root/CKA-SimA-1.37/scripts/cka /usr/local/bin/cka
       cka help >/dev/null
+      # prompt: show the question that is set up, and warn while a question is still being prepared
+      grep -q __cka_prompt /root/.bashrc 2>/dev/null || cat >> /root/.bashrc <<'EOS'
+      __cka_prompt() { local b; b=$(cat /root/.cka-sima/busy 2>/dev/null) && kill -0 "${b%% *}" 2>/dev/null && printf '\033[33m[cka] Question %s is still being set up - wait before you start (cka status)\033[0m\n' "${b##* }"; }
+      PROMPT_COMMAND="__cka_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+      PS1='[Q$(cat /root/.cka-sima/current 2>/dev/null || echo -)] '"$PS1"
+      EOS
 
   init_helm:
     init: true
